@@ -53,8 +53,8 @@ Plus the data pipeline (not needed to view the page):
 ## Running locally
 
     # from this folder
-    python -m http.server 8000
-    # then open http://localhost:8000/   (or just "Go Live" in VS Code)
+    python -m http.server 8000 or python3 -m http.server 8000
+    # then open http://localhost:8000/ 
 
 ## Regenerating the data
 
