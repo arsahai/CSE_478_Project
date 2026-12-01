@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The Perimeter Revolution — NBA 2014–2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script src="d3.v7.min.js"></script>
+
+<style>
+:root{
+  --bg:#f0f0ed; --surface:#fcfcfb; --panel:#ffffff; --panel-2:#f6f6f3;
+  --ink:#16181b; --ink-2:#55544f; --ink-3:#8c8c85; --line:#e4e3de; --line-2:#d2d1cb;
+  --hair:#ededea; --shadow:0 1px 2px rgba(20,20,18,.06),0 8px 24px rgba(20,20,18,.06);
+  --ar0:#2a78d6; --ar1:#eb6834; --ar2:#008300; --ar3:#1baf7a;
+  --ar4:#eda100; --ar5:#e87ba4; --ar6:#6250d6; --ar7:#e34948;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#111210; --surface:#1a1a19; --panel:#1f201d; --panel-2:#191a17;
+  --ink:#f0efec; --ink-2:#c1c0b6; --ink-3:#8c8c84; --line:#34352f; --line-2:#3f403a;
+  --hair:#262722; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --ar0:#3987e5; --ar1:#d95926; --ar2:#008300; --ar3:#199e70;
+  --ar4:#c98500; --ar5:#d55181; --ar6:#9085e9; --ar7:#e66767;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#111210; --surface:#1a1a19; --panel:#1f201d; --panel-2:#191a17;
+  --ink:#f0efec; --ink-2:#c1c0b6; --ink-3:#8c8c84; --line:#34352f; --line-2:#3f403a;
+  --hair:#262722; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --ar0:#3987e5; --ar1:#d95926; --ar2:#008300; --ar3:#199e70;
+  --ar4:#c98500; --ar5:#d55181; --ar6:#9085e9; --ar7:#e66767;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.5;-webkit-font-smoothing:antialiased;}
+h1,h2,h3{text-wrap:balance;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- reading column ---------- */
+.story{max-width:1180px;margin:0 auto;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));}
+.read{max-width:640px;margin:0 auto}
+.read p{color:var(--ink-2);font-size:16.5px;margin:14px 0}
+.read p .em{color:var(--ink);font-weight:600}
+.read p .k{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+
+/* ---------- hero ---------- */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  padding:60px 0 40px;position:relative}
+.eyebrow{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;font-size:12px;color:var(--ink-3);margin-bottom:16px}
+.hero h1{font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.004em;
+  font-size:clamp(42px,8.5vw,96px);line-height:.96;margin-bottom:6px}
+.hero h1 .out{color:var(--ar1)}
+.hero .deck{color:var(--ink-2);font-size:clamp(16px,2.2vw,20px);max-width:60ch;margin-top:18px}
+.statstrip{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:40px;
+  padding-top:26px;border-top:1px solid var(--line)}
+.stat{display:flex;flex-direction:column;gap:3px}
+.stat .big{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(26px,4vw,40px);
+  line-height:1;letter-spacing:.005em}
+.stat .big .ar{color:var(--ar1)}
+.stat .cap{font-size:12px;color:var(--ink-3);max-width:22ch;line-height:1.35}
+.scrollcue{margin-top:48px;font-family:"Oswald",sans-serif;letter-spacing:.14em;
+  text-transform:uppercase;font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.scrollcue .dn{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* ---------- act ---------- */
+.act{padding:56px 0 20px;scroll-margin-top:30px}
+.actnum{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;
+  color:var(--ink-3);font-weight:600}
+.actnum .bar{display:inline-block;width:26px;height:2px;background:var(--ink-3);
+  vertical-align:middle;margin-right:9px}
+.act h2{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(26px,4.4vw,42px);
+  line-height:1.02;margin:10px 0 4px}
+.lede{color:var(--ink-2);font-size:clamp(15.5px,1.8vw,17.5px);max-width:62ch;margin-top:12px}
+.lede .em{color:var(--ink);font-weight:600}
+.lede .k{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink)}
+
+/* ---------- viz card ---------- */
+.vizcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);margin-top:22px;overflow:hidden}
+.vizhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  padding:13px 16px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.vizhead .vt{font-family:"Oswald",sans-serif;font-weight:600;font-size:13px;
+  letter-spacing:.04em;margin-right:auto}
+.vizbody{padding:14px 16px 16px;position:relative}
+.caption{color:var(--ink-3);font-size:12.5px;margin-top:10px;max-width:70ch;line-height:1.5}
+.caption b{color:var(--ink-2);font-weight:600}
+
+/* controls */
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl label{font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.07em;
+  text-transform:uppercase;font-size:10px;color:var(--ink-3)}
+button,select,input{font:inherit;color:var(--ink)}
+input[type=range]{accent-color:var(--ink);width:min(150px,32vw)}
+.season-val{font-family:"Oswald",sans-serif;font-weight:700;font-size:18px;min-width:3.4ch;text-align:center}
+.icbtn{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;
+  border:1px solid var(--line-2);background:var(--panel);cursor:pointer;font-size:14px;line-height:1}
+.icbtn:hover{background:var(--line)}
+.search{width:min(220px,54vw);padding:6px 10px;border-radius:9px;
+  border:1px solid var(--line-2);background:var(--panel)}
+.search::placeholder{color:var(--ink-3)}
+.btn{padding:6px 12px;border-radius:9px;border:1px solid var(--line-2);
+  background:var(--panel);cursor:pointer;font-weight:600;font-size:12.5px;transition:background .12s}
+.btn:hover{background:var(--line)}
+.btn.ghost{opacity:.55}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
+.seg button{padding:6px 12px;background:var(--panel);border:none;cursor:pointer;
+  font-weight:600;font-size:12.5px;color:var(--ink-2);border-left:1px solid var(--line-2)}
+.seg button:first-child{border-left:none}
+.seg button.on{background:var(--ink);color:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--panel);cursor:pointer;font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.chip:hover{background:var(--line);color:var(--ink)}
+.chip.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:where(button,select,input,[tabindex]):focus-visible{outline:2.5px solid var(--ar0);outline-offset:2px}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:4px}
+.legrow{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;
+  border:1px solid transparent;cursor:pointer;font-size:11.5px;color:var(--ink-2);background:none;
+  transition:background .12s}
+.legrow:hover{background:var(--panel-2)}
+.legrow.muted{opacity:.33}
+.legsw{width:11px;height:11px;border-radius:3px;flex:none}
+.sw0{background:var(--ar0)}.sw1{background:var(--ar1)}.sw2{background:var(--ar2)}
+.sw3{background:var(--ar3)}.sw4{background:var(--ar4)}.sw5{background:var(--ar5)}
+.sw6{background:var(--ar6)}.sw7{background:var(--ar7)}
+
+/* svg marks */
+svg{display:block;width:100%;overflow:visible}
+.axis-line{stroke:var(--line-2);stroke-width:1}
+.grid-line{stroke:var(--hair);stroke-width:1}
+.axcap{fill:var(--ink-3);font-size:10.5px;font-family:"Oswald",sans-serif;
+  font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+.axtxt{fill:var(--ink-3);font-size:10px;font-family:"IBM Plex Mono",monospace}
+
+/* scatter */
+#scatter{height:clamp(420px,58vh,600px)}
+.dot{stroke:var(--surface);stroke-width:.7;cursor:pointer;fill-opacity:.9;transition:opacity .18s}
+.dot.ar0{fill:var(--ar0)}.dot.ar1{fill:var(--ar1)}.dot.ar2{fill:var(--ar2)}.dot.ar3{fill:var(--ar3)}
+.dot.ar4{fill:var(--ar4)}.dot.ar5{fill:var(--ar5)}.dot.ar6{fill:var(--ar6)}.dot.ar7{fill:var(--ar7)}
+.dot.dim{opacity:.06}.dot.hot{stroke:var(--ink);stroke-width:1.8}
+.quad{fill:var(--ink-3);font-size:10px;font-family:"Oswald",sans-serif;
+  letter-spacing:.07em;text-transform:uppercase;opacity:.5}
+.traj-line{fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linejoin:round;opacity:.85}
+.traj-line.halo{stroke:var(--surface);stroke-width:5;opacity:.9}
+.traj-node{stroke:var(--surface);stroke-width:1.4}
+.traj-lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;fill:var(--ink);
+  paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+
+/* ribbon + small multiples (trajectory) */
+#ribbon{height:58px}
+.rib-lab{font-family:"Oswald",sans-serif;font-weight:600;font-size:10px;fill:#fff;
+  paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:2.5px}
+.rib-yr{font-family:"IBM Plex Mono",monospace;font-size:9.5px;fill:var(--ink-3)}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:10px;margin-top:14px}
+.sm{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px 5px}
+.sm-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.sm-lab{font-family:"Oswald",sans-serif;font-weight:600;font-size:11.5px}
+.sm-cur{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:12.5px}
+.sm-cur .u{color:var(--ink-3);font-size:9.5px}
+.sm svg{height:80px}
+.sm-line{fill:none;stroke:var(--ink-2);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.sm-area{opacity:.08}
+.sm-node{stroke:var(--panel-2);stroke-width:1.4;cursor:pointer}
+.sm-node.big{stroke:var(--ink);stroke-width:1.9}
+.sm-guide{stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 3}
+.sm-base{stroke:var(--line);stroke-width:1}
+.sm-yt{font-family:"IBM Plex Mono",monospace;font-size:8.5px;fill:var(--ink-3)}
+.node-ar0{fill:var(--ar0)}.node-ar1{fill:var(--ar1)}.node-ar2{fill:var(--ar2)}.node-ar3{fill:var(--ar3)}
+.node-ar4{fill:var(--ar4)}.node-ar5{fill:var(--ar5)}.node-ar6{fill:var(--ar6)}.node-ar7{fill:var(--ar7)}
+
+/* streamgraph */
+#stream{height:clamp(360px,50vh,480px)}
+.stream-area{cursor:pointer;transition:opacity .15s}
+.stream-area.mut{opacity:.18}
+.stream-guide{stroke:var(--ink);stroke-width:1;opacity:.5;stroke-dasharray:2 3}
+
+/* sankey */
+#sankey{height:clamp(420px,56vh,540px)}
+.snode text{font-family:"Oswald",sans-serif;font-weight:600;font-size:11.5px;fill:var(--ink)}
+.snode rect{rx:2}
+.slink{stroke:none;cursor:pointer;transition:fill-opacity .15s}
+.scol-lab{font-family:"Oswald",sans-serif;font-weight:600;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;fill:var(--ink-3)}
+.sval{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--ink-3)}
+
+/* beeswarm */
+#swarm{height:clamp(380px,50vh,460px)}
+.bee{stroke:var(--surface);stroke-width:.6;cursor:pointer}
+.bee.ar0{fill:var(--ar0)}.bee.ar1{fill:var(--ar1)}.bee.ar2{fill:var(--ar2)}.bee.ar3{fill:var(--ar3)}
+.bee.ar4{fill:var(--ar4)}.bee.ar5{fill:var(--ar5)}.bee.ar6{fill:var(--ar6)}.bee.ar7{fill:var(--ar7)}
+.bee-lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;fill:var(--ink);
+  paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.bee-mean{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:4 3;opacity:.6}
+
+/* finale */
+.finale{padding:70px 0 40px;text-align:center}
+.finale .eyebrow{text-align:center}
+.finale h2{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(28px,5vw,52px);
+  line-height:1.02;margin:6px auto 0;max-width:16ch}
+.finale .msg{color:var(--ink-2);font-size:clamp(16px,2vw,19px);max-width:56ch;margin:20px auto 0}
+.finale .msg .em{color:var(--ink);font-weight:600}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;
+  max-width:860px;margin:34px auto 0;text-align:left}
+.recap .r{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.recap .r .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3)}
+.recap .r .h{font-family:"Oswald",sans-serif;font-weight:600;font-size:14px;margin:4px 0 5px}
+.recap .r p{font-size:12.5px;color:var(--ink-2);margin:0;line-height:1.45}
+
+/* progress nav */
+.pnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20;
+  display:flex;flex-direction:column;gap:11px}
+.pnav a{width:10px;height:10px;border-radius:50%;background:var(--line-2);
+  border:1.5px solid transparent;transition:all .2s;position:relative}
+.pnav a:hover{background:var(--ink-3)}
+.pnav a.on{background:var(--ink);transform:scale(1.25)}
+.pnav a .tt{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  font-family:"Oswald",sans-serif;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:6px;
+  padding:2px 7px;opacity:0;pointer-events:none;transition:opacity .15s}
+.pnav a:hover .tt{opacity:1}
+@media(max-width:720px){.pnav{display:none}}
+
+/* tooltip */
+#tip{position:fixed;pointer-events:none;z-index:40;opacity:0;transition:opacity .09s;
+  background:var(--panel);border:1px solid var(--line-2);border-radius:11px;
+  box-shadow:var(--shadow);padding:10px 12px;max-width:250px;font-size:12px}
+#tip .t-name{font-family:"Oswald",sans-serif;font-weight:700;font-size:15px;line-height:1.1}
+#tip .t-meta{color:var(--ink-2);font-size:11.5px;margin-top:1px}
+#tip .t-arch{display:inline-flex;align-items:center;gap:6px;margin:7px 0 7px;font-weight:600;font-size:12px}
+#tip .t-sw{width:10px;height:10px;border-radius:3px;flex:none}
+#tip .t-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 10px}
+#tip .t-stats div{display:flex;flex-direction:column;line-height:1.15}
+#tip .t-k{font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+#tip .t-v{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:12px}
+#tip .t-row{display:flex;justify-content:space-between;gap:12px;margin:2px 0}
+#tip .t-row .l{color:var(--ink-2)}
+#tip .t-row .v{font-family:"IBM Plex Mono",monospace;font-weight:600}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.rv.in{opacity:1;transform:none}
+.read h2.rv{transition-delay:.07s}
+.read .lede.rv{transition-delay:.14s}
+.vizcard.rv{transition-delay:.12s}
+.recap .r.rv:nth-child(2){transition-delay:.06s}
+.recap .r.rv:nth-child(3){transition-delay:.12s}
+.recap .r.rv:nth-child(4){transition-delay:.18s}
+.recap .r.rv:nth-child(5){transition-delay:.24s}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}
+  .scrollcue .dn{animation:none}}
+
+footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 60px}
+footer .ft{max-width:1180px;margin:0 auto;font-size:11.5px;color:var(--ink-3);line-height:1.6;
+  padding:0 18px}
+footer b{color:var(--ink-2);font-weight:600}
+
+/* ---------- ambient scroll-reactive background ---------- */
+#amb{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+.amb-l{position:absolute;inset:-12%;opacity:0;transition:opacity 1.1s ease;will-change:opacity}
+.amb-l.on{opacity:1}
+.amb-top{background:
+  radial-gradient(62% 55% at 16% 10%, color-mix(in srgb,var(--ar1) 13%, transparent), transparent 70%),
+  radial-gradient(58% 55% at 86% 22%, color-mix(in srgb,var(--ar0) 10%, transparent), transparent 70%);}
+.amb-cast{background:
+  radial-gradient(60% 55% at 12% 14%, color-mix(in srgb,var(--ar0) 15%, transparent), transparent 70%),
+  radial-gradient(55% 50% at 88% 36%, color-mix(in srgb,var(--ar3) 12%, transparent), transparent 70%);}
+.amb-paths{background:
+  radial-gradient(60% 55% at 85% 12%, color-mix(in srgb,var(--ar6) 15%, transparent), transparent 70%),
+  radial-gradient(55% 50% at 10% 42%, color-mix(in srgb,var(--ar5) 11%, transparent), transparent 70%);}
+.amb-three{background:
+  radial-gradient(64% 55% at 15% 16%, color-mix(in srgb,var(--ar1) 16%, transparent), transparent 70%),
+  radial-gradient(58% 55% at 90% 40%, color-mix(in srgb,var(--ar4) 11%, transparent), transparent 70%);}
+.amb-paint{background:
+  radial-gradient(60% 55% at 85% 14%, color-mix(in srgb,var(--ar2) 15%, transparent), transparent 70%),
+  radial-gradient(55% 50% at 12% 42%, color-mix(in srgb,var(--ar7) 10%, transparent), transparent 70%);}
+.amb-line{background:
+  radial-gradient(62% 55% at 18% 15%, color-mix(in srgb,var(--ar4) 16%, transparent), transparent 70%),
+  radial-gradient(56% 52% at 86% 42%, color-mix(in srgb,var(--ar0) 9%, transparent), transparent 70%);}
+.amb-message{background:
+  radial-gradient(72% 62% at 50% 18%, color-mix(in srgb,var(--ink-2) 12%, transparent), transparent 72%);}
+/* faint half-court arc motif, right edge */
+#amb::after{content:'';position:absolute;right:-4%;top:50%;transform:translateY(-50%);
+  width:min(64vw,760px);height:min(64vw,760px);opacity:.45;
+  background:no-repeat center/contain;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 400' fill='none' stroke='%238c8c85' stroke-width='1.3'%3E%3Cpath d='M320 60 A 170 170 0 0 0 320 340'/%3E%3Cpath d='M320 150 A 62 62 0 0 0 320 250'/%3E%3Cline x1='320' y1='36' x2='236' y2='36'/%3E%3Cline x1='320' y1='364' x2='236' y2='364'/%3E%3Ccircle cx='320' cy='200' r='6' fill='%238c8c85' stroke='none'/%3E%3C/svg%3E");}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) #amb::after{mix-blend-mode:screen;opacity:.3} }
+:root[data-theme="dark"] #amb::after{mix-blend-mode:screen;opacity:.3}
+/* fine grain overlay */
+#grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.03;
+  background-size:150px 150px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) #grain{opacity:.055} }
+:root[data-theme="dark"] #grain{opacity:.055}
+
+/* hero entrance + seamless card polish */
+.hero .read>*{animation:heroIn .9s cubic-bezier(.22,.61,.36,1) both}
+.hero .deck{animation-delay:.08s}
+.hero .statstrip{animation-delay:.16s}
+.hero .scrollcue{animation-delay:.24s}
+@keyframes heroIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.vizcard{box-shadow:0 1px 2px rgba(20,20,18,.05),0 14px 40px rgba(20,20,18,.08);
+  transition:box-shadow .4s ease}
+.act{position:relative}
+.act::before{content:'';position:absolute;left:50%;top:-30px;width:1px;height:44px;
+  background:linear-gradient(var(--line-2),transparent);opacity:.7}
+.hero,.finale{position:relative}
+@media (prefers-reduced-motion:reduce){
+  .amb-l{transition:none}
+  .hero .read>*{animation:none}
+}
+</style>
+
+<div id="amb" aria-hidden="true">
+  <div class="amb-l amb-top on"></div>
+  <div class="amb-l amb-cast"></div>
+  <div class="amb-l amb-paths"></div>
+  <div class="amb-l amb-three"></div>
+  <div class="amb-l amb-paint"></div>
+  <div class="amb-l amb-line"></div>
+  <div class="amb-l amb-message"></div>
+</div>
+<div id="grain" aria-hidden="true"></div>
+
+<nav class="pnav" id="pnav"></nav>
+
+<div class="story">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="read" style="max-width:none">
+      <div class="eyebrow">NBA · 2014 → 2026 · a data story in five views</div>
+      <h1>The Perimeter<br>Revolution</h1>
+      <p class="deck">In thirteen seasons, the three-point line pulled the entire sport <span style="color:var(--ar1);font-weight:600">outward</span>. Players stopped being one fixed thing. Here is how the modern NBA reorganized itself — told through <b style="color:var(--ink)">4,324 player-seasons</b> and the eight styles they fall into.</p>
+      <div class="statstrip">
+        <div class="stat"><div class="big">256 <span style="color:var(--ink-3)">→</span> <span class="ar">534</span></div><div class="cap">three-pointers made per game, summed across the league's rotation</div></div>
+        <div class="stat"><div class="big">13% <span style="color:var(--ink-3)">→</span> <span class="ar">53%</span></div><div class="cap">of big men who now launch at least one three a game</div></div>
+        <div class="stat"><div class="big">2.5</div><div class="cap">different archetypes the average veteran passes through</div></div>
+      </div>
+      <div class="scrollcue">Scroll to begin <span class="dn">↓</span></div>
+    </div>
+  </section>
+
+  <!-- ACT 1 -->
+  <section class="act" id="act-cast">
+    <div class="read">
+      <div class="actnum rv"><span class="bar"></span>ACT I · THE CAST</div>
+      <h2 class="rv">Eight ways to play</h2>
+      <p class="lede rv">A player isn't a position anymore — point guard, center — so much as a <span class="em">style</span>. We grouped every player-season from 2014 to 2026 into eight archetypes by how they actually play: how much they shoot the three, crash the glass, create, finish. Each dot below is one player's season, placed so statistically similar players sit together, colored by archetype, sized by impact. <span class="em">Drag the season</span> and watch the crowd shift outward.</p>
+    </div>
+    <div class="vizcard rv">
+      <div class="vizhead">
+        <span class="vt">Archetype Similarity Map</span>
+        <div class="ctl"><button class="icbtn" id="sc-prev">‹</button><span class="season-val" id="sc-year">2026</span><button class="icbtn" id="sc-next">›</button></div>
+        <input type="range" id="sc-range" min="0" max="12" value="12" step="1" aria-label="Season">
+        <input class="search" id="sc-search" list="plist" placeholder="Trace a player…" autocomplete="off">
+        <button class="btn ghost" id="sc-reset">Clear</button>
+      </div>
+      <div class="vizbody">
+        <svg id="scatter"></svg>
+        <div class="legend" id="sc-legend"></div>
+        <div class="caption"><b>How to read it:</b> left–right runs perimeter shooting → interior; bottom–top runs role player → high-usage creator. Click an archetype to isolate it; search a name to trace that player's whole career path through the space.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 2 -->
+  <section class="act" id="act-paths">
+    <div class="read">
+      <div class="actnum rv"><span class="bar"></span>ACT II · THE PATHS</div>
+      <h2 class="rv">Nobody stays the same</h2>
+      <p class="lede rv">An archetype isn't a label you're stuck with — it's a <span class="em">phase</span>. Follow one career and the clusters become a road. Veterans with six or more seasons pass through <span class="k">2.5</span> archetypes on average; the great ones remake themselves entirely. Here is the same data, one player at a time: the ribbon is their archetype each year, the charts are every piece of their game moving underneath it.</p>
+    </div>
+    <div class="vizcard rv">
+      <div class="vizhead">
+        <span class="vt">Career Trajectory View</span>
+        <input class="search" id="tr-search" list="plist" placeholder="Find a player…" autocomplete="off">
+        <div class="chips" id="tr-chips"></div>
+        <button class="btn ghost" id="tr-reset">Reset</button>
+      </div>
+      <div class="vizbody">
+        <div id="tr-head" style="margin-bottom:8px"></div>
+        <svg id="ribbon"></svg>
+        <div class="sm-grid" id="tr-grid"></div>
+        <div class="caption"><b>Giannis Antetokounmpo</b> enters as a raw Two-Way Wing and climbs, season by season, into a High-Usage Scorer — his points, usage and impact all rising together while his archetype migrates. Hover any season to read that year across every chart.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 3 -->
+  <section class="act" id="act-three">
+    <div class="read">
+      <div class="actnum rv"><span class="bar"></span>ACT III · THE ENGINE</div>
+      <h2 class="rv">The three ate everything</h2>
+      <p class="lede rv">One force bent all of those paths. Made threes per game, summed across the league's rotation, <span class="em">more than doubled</span> — from <span class="k">256</span> to <span class="k">534</span>. And the growth didn't come from one kind of player. The river below is total made threes, stacked by archetype; every band swells, even the big men who never used to leave the paint.</p>
+    </div>
+    <div class="vizcard rv">
+      <div class="vizhead">
+        <span class="vt">The Rise of the Three — made 3s/game, stacked by archetype</span>
+      </div>
+      <div class="vizbody">
+        <svg id="stream"></svg>
+        <div class="legend" id="st-legend"></div>
+        <div class="caption">Each colored band is one archetype's total made threes per game across all its rotation players that season. Hover to read a year; click an archetype to isolate its band. <b>3-and-D Wings</b> and <b>Shot-Making Wings</b> carry the most volume — but the loudest story is the green and red bands, the <b>bigs</b>, appearing where there was once nothing.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4 -->
+  <section class="act" id="act-paint">
+    <div class="read">
+      <div class="actnum rv"><span class="bar"></span>ACT IV · THE COUNTER-CURRENT</div>
+      <h2 class="rv">The paint didn't die — it specialized</h2>
+      <p class="lede rv">If everyone drifted out, who stayed in? Break each archetype's scoring into where the points come from — <span class="em">inside</span> the arc, <span class="em">beyond</span> it, or at the <span class="em">line</span>. League-wide, the interior's share of points slipped from <span class="k">60%</span> to <span class="k">49%</span>. It didn't collapse; it <span class="em">concentrated</span> into the rim-runners and scoring bigs who do it best. Switch the season and watch the ribbons re-sort.</p>
+    </div>
+    <div class="vizcard rv">
+      <div class="vizhead">
+        <span class="vt">Where Points Come From — archetype → scoring source</span>
+        <div class="seg" id="sk-era">
+          <button data-y="2014">2014</button><button data-y="2019">2019</button><button data-y="2026" class="on">2026</button>
+        </div>
+      </div>
+      <div class="vizbody">
+        <svg id="sankey"></svg>
+        <div class="caption">Ribbon thickness is total points per game from that source, flowing from each archetype (left) into <b>interior 2-pointers</b>, <b>three-pointers</b>, and <b>free throws</b> (right). This is the closest the season data gets to "dunks": Basketball-Reference records no dunk counts, so <b>interior 2-point scoring</b> stands in for rim pressure. Watch the interior ribbon thin for the wings and thicken, proportionally, for the bigs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 5 -->
+  <section class="act" id="act-line">
+    <div class="read">
+      <div class="actnum rv"><span class="bar"></span>ACT V · THE QUIETEST SKILL</div>
+      <h2 class="rv">Who still gets to the line</h2>
+      <p class="lede rv">Amid the shooting boom, one currency barely budged: the <span class="em">free throw</span>. League free throws made per game held nearly flat while threes exploded. Getting to the line stayed what it always was — a <span class="em">star's</span> skill, earned by the few who draw contact. Each dot is a player's season; the pile on the right is the handful who live at the stripe.</p>
+    </div>
+    <div class="vizcard rv">
+      <div class="vizhead">
+        <span class="vt">Free Throws Made — one dot per rotation player</span>
+        <div class="ctl"><button class="icbtn" id="be-prev">‹</button><span class="season-val" id="be-year">2026</span><button class="icbtn" id="be-next">›</button></div>
+        <input type="range" id="be-range" min="0" max="12" value="12" step="1" aria-label="Season">
+      </div>
+      <div class="vizbody">
+        <svg id="swarm"></svg>
+        <div class="legend" id="be-legend"></div>
+        <div class="caption">Horizontal position is free throws made per game; color is archetype; the dashed line marks the league average. The distribution is lopsided by design — most players sit near the average, and a thin tail of <b>High-Usage Scorers</b> stretches far to the right. Hover a dot for the player.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="finale" id="act-message">
+    <div class="eyebrow rv">THE MESSAGE</div>
+    <h2 class="rv">The line didn't just add a shot. It dissolved the positions.</h2>
+    <p class="msg rv">Put the five views together and the plot is one sentence: the three-point line didn't merely change <span class="em">how many</span> points teams score — it erased the walls between kinds of players. Bigs learned to shoot. Wings learned to do everything. Careers became migrations across the map instead of fixed addresses on it. The interior and the free-throw line endured, but as <span class="em">specialties</span> for the few, not the default for the many. <span class="em">Versatility won.</span></p>
+    <div class="recap">
+      <div class="r rv"><div class="n">I · THE CAST</div><div class="h">Styles, not positions</div><p>Eight archetypes describe the league better than five positions ever did.</p></div>
+      <div class="r rv"><div class="n">II · THE PATHS</div><div class="h">Careers migrate</div><p>Players move between archetypes as their skills change — 2.5 on average.</p></div>
+      <div class="r rv"><div class="n">III · THE ENGINE</div><div class="h">The three doubled</div><p>Made threes rose across every archetype, bigs included.</p></div>
+      <div class="r rv"><div class="n">IV · THE PAINT</div><div class="h">Interior concentrated</div><p>Inside scoring's share fell 60%→49%, pooling into the true bigs.</p></div>
+      <div class="r rv"><div class="n">V · THE LINE</div><div class="h">Free throws held</div><p>Drawing contact stayed flat — and stayed a star's edge.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="ft">
+  <b>Data</b> Basketball-Reference via the sumitrodatta NBA-ABA-BAA stats dataset (Per-Game + Advanced, 2014–2026), 4,324 player-seasons, rotation players only (≥15 MPG, ≥10 GP; ≥5 GP for the in-progress 2026 season). <b>Method</b> Eight archetypes from k-means (k=8) over nine rate-based style stats z-scored across all seasons; map position from PCA; impact = VORP. 3PM / FTM / 2PM are made shots per game; "interior scoring" uses 2-point makes, as the source data has no dunk counts. <b>Built</b> for CSE 478 — Amrit Sahai, Aryan Desai, Payton Leather.
+</div></footer>
+
+<div id="tip" aria-hidden="true"></div>
+<datalist id="plist"></datalist>
+
+<script>
+/* Reveal + progress nav must run even if data.json fails — otherwise .rv stays opacity:0 */
+(function(){
+  const sections=[['top','Top'],['act-cast','I · Cast'],['act-paths','II · Paths'],
+    ['act-three','III · Engine'],['act-paint','IV · Paint'],['act-line','V · Line'],['act-message','Message']];
+  const nav=document.getElementById('pnav');
+  sections.forEach(([id,lab])=>{ const a=document.createElement('a'); a.href='#'+id;
+    a.innerHTML=`<span class="tt">${lab}</span>`; a.dataset.id=id; nav.appendChild(a); });
+  const links={}; nav.querySelectorAll('a').forEach(a=>links[a.dataset.id]=a);
+  const AMB={top:'amb-top','act-cast':'amb-cast','act-paths':'amb-paths','act-three':'amb-three',
+    'act-paint':'amb-paint','act-line':'amb-line','act-message':'amb-message'};
+  function setAmbient(id){ const cls=AMB[id]; if(!cls)return;
+    document.querySelectorAll('#amb .amb-l').forEach(l=>l.classList.toggle('on', l.classList.contains(cls))); }
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{ if(e.isIntersecting){
+    nav.querySelectorAll('a').forEach(a=>a.classList.remove('on')); const l=links[e.target.id]; if(l)l.classList.add('on');
+    setAmbient(e.target.id); }});},
+    {rootMargin:'-45% 0px -45% 0px'});
+  sections.forEach(([id])=>{const el=document.getElementById(id); if(el)io.observe(el);});
+  const ro=new IntersectionObserver(es=>{es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+})();
+</script>
+<script>
+if (typeof d3 === 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;background:#e34948;color:#fff;font:600 13px/1.5 system-ui,sans-serif;padding:10px 16px;text-align:center';
+    b.textContent = 'D3 did not load — make sure d3.v7.min.js sits next to index.html (open index.html, not index_template.html).';
+    document.body.appendChild(b);
+  });
+}
+</script>
+<script>
+fetch('data.json')
+  .then(r => { if (!r.ok) throw new Error('data.json HTTP ' + r.status); return r.json(); })
+  .then(DB => {
+/* ================= shared ================= */
+const META = DB.meta, PLAYERS = DB.players;
+const ARCH = META.archetypes;                 // [{id,name,n}]
+const ARNAME = {}; ARCH.forEach(a=>ARNAME[a.id]=a.name);
+const SEASONS = META.seasons;
+const DOMAIN = META.domain, VMAX = META.vorpMax;
+
+const ROWS = [];
+for(const pid in PLAYERS){ const p=PLAYERS[pid];
+  p.s.forEach(s=> ROWS.push({pid, name:p.n, ...s})); }
+
+const tip = document.getElementById('tip');
+function moveTip(ev){ const pad=14,w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=ev.clientX+pad,y=ev.clientY+pad;
+  if(x+w>innerWidth-8)x=ev.clientX-w-pad; if(y+h>innerHeight-8)y=ev.clientY-h-pad;
+  tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+function playerTipHTML(r){
+  const st=r.st;
+  const cell=(k,v)=>`<div><span class="t-k">${k}</span><span class="t-v">${v==null?'—':v}</span></div>`;
+  return `<div class="t-name">${r.name}</div><div class="t-meta">${r.yr} · ${r.tm} · ${r.po}${r.tr?' · traded':''}</div>`+
+    `<div class="t-arch"><span class="t-sw" style="background:var(--ar${r.ar})"></span>${ARNAME[r.ar]}</div>`+
+    `<div class="t-stats">`+cell('PTS',st.p)+cell('3PM',st.tpm)+cell('FTM',st.ftm)+
+    cell('2PM',st.twm)+cell('AST',st.a)+cell('REB',st.r)+cell('TS%',st.ts)+cell('USG',st.ug)+cell('VORP',r.im)+`</div>`;
+}
+
+/* player datalist */
+(function(){
+  const dl=document.getElementById('plist'); const byName={};
+  const names=Object.keys(PLAYERS).map(id=>({id,n:PLAYERS[id].n})).sort((a,b)=>a.n.localeCompare(b.n));
+  const frag=document.createDocumentFragment();
+  names.forEach(o=>{ const op=document.createElement('option'); op.value=o.n; frag.appendChild(op); byName[o.n.toLowerCase()]=o.id; });
+  dl.appendChild(frag); window.__byName=byName;
+})();
+const lookupId = v => window.__byName[(v||'').trim().toLowerCase()];
+
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+
+/* Live Server / first paint often reports 0×0 on SVGs — never bake that into viewBox */
+function svgBox(node, fallbackH){
+  let w=node.clientWidth, h=node.clientHeight;
+  if(w<2||h<2){ const r=node.getBoundingClientRect(); w=r.width; h=r.height; }
+  if(w<2) w=(node.parentElement&&node.parentElement.clientWidth)||800;
+  if(h<2) h=fallbackH||420;
+  return [Math.round(w), Math.round(h)];
+}
+
+/* ================= ACT I — scatter ================= */
+const Scatter=(function(){
+  const svg=d3.select('#scatter'); let W,H,x,y,r;
+  let seasonIdx=SEASONS.length-1, iso=null, traced=null;
+  const M={l:16,r:16,t:16,b:16};
+  function size(){ const n=svg.node(); [W,H]=svgBox(n,420);
+    svg.attr('viewBox',`0 0 ${W} ${H}`);
+    x=d3.scaleLinear().domain(DOMAIN.x).range([M.l+10,W-M.r-10]);
+    y=d3.scaleLinear().domain(DOMAIN.y).range([H-M.b-10,M.t+10]);
+    r=d3.scaleSqrt().domain([Math.min(0,-1),VMAX]).range([2.2,13]); }
+  function frame(){
+    svg.selectAll('.bg').remove();
+    const g=svg.append('g').attr('class','bg');
+    g.append('line').attr('class','axis-line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',M.t).attr('y2',H-M.b);
+    g.append('line').attr('class','axis-line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(0)).attr('y2',y(0));
+    const q=[['Perimeter',M.l+6,y(0)-8,'start'],['Interior',W-M.r-6,y(0)-8,'end'],
+             ['High usage',x(0)+8,M.t+14,'start'],['Role',x(0)+8,H-M.b-6,'start']];
+    q.forEach(d=>g.append('text').attr('class','quad').attr('x',d[1]).attr('y',d[2]).attr('text-anchor',d[3]).text(d[0]));
+  }
+  function draw(){
+    const yr=SEASONS[seasonIdx];
+    document.getElementById('sc-year').textContent=yr;
+    const data=ROWS.filter(d=>d.yr===yr).sort((a,b)=>a.im-b.im);
+    const sel=svg.selectAll('.dot').data(data,d=>d.pid);
+    sel.join(
+      en=>en.append('circle').attr('class',d=>`dot ar${d.ar}`).attr('r',d=>r(d.im))
+        .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy))
+        .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML(d);tip.style.opacity=1;moveTip(ev);})
+        .on('mousemove',moveTip).on('mouseout',hideTip)
+        .on('click',(ev,d)=>trace(d.pid)),
+      up=>up.attr('class',d=>`dot ar${d.ar}`).attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)).attr('r',d=>r(d.im)),
+      ex=>ex.remove()
+    );
+    applyDim();
+  }
+  function applyDim(){
+    svg.selectAll('.dot').classed('dim',d=> (iso!=null && d.ar!==iso));
+  }
+  function trace(pid){
+    traced=pid; drawTrace();
+  }
+  function drawTrace(){
+    svg.selectAll('.trace').remove();
+    if(!traced){ svg.selectAll('.dot').classed('hot',false); return; }
+    const p=PLAYERS[traced]; const pts=p.s.slice().sort((a,b)=>a.yr-b.yr);
+    const g=svg.append('g').attr('class','trace');
+    const line=d3.line().x(d=>x(d.cx)).y(d=>y(d.cy)).curve(d3.curveCatmullRom.alpha(.6));
+    g.append('path').attr('class','traj-line halo').attr('d',line(pts));
+    g.append('path').attr('class','traj-line').attr('d',line(pts));
+    g.selectAll('circle').data(pts).join('circle').attr('class',d=>`traj-node node-ar${d.ar}`)
+      .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)).attr('r',4.5)
+      .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML({...d,name:p.n,pid:traced});tip.style.opacity=1;moveTip(ev);})
+      .on('mousemove',moveTip).on('mouseout',hideTip);
+    g.append('text').attr('class','traj-lab').attr('x',x(pts[0].cx)).attr('y',y(pts[0].cy)-9)
+      .attr('text-anchor','middle').text(p.n+" '"+String(pts[0].yr).slice(2));
+    g.append('text').attr('class','traj-lab').attr('x',x(pts[pts.length-1].cx)).attr('y',y(pts[pts.length-1].cy)-9)
+      .attr('text-anchor','middle').text("'"+String(pts[pts.length-1].yr).slice(2));
+  }
+  function legend(){
+    const box=d3.select('#sc-legend'); box.selectAll('*').remove();
+    ARCH.forEach(a=>{
+      const b=box.append('button').attr('class','legrow').on('click',()=>{iso=iso===a.id?null:a.id;
+        box.selectAll('.legrow').classed('muted',d=>false).each(function(){ this.classList.toggle('muted', iso!=null && +this.dataset.ar!==iso); });
+        applyDim();});
+      b.attr('data-ar',a.id);
+      b.html(`<span class="legsw sw${a.id}"></span>${a.name}`);
+    });
+  }
+  function init(){
+    size(); frame(); legend(); draw();
+    d3.select('#sc-range').on('input',e=>{seasonIdx=+e.target.value;draw();drawTrace();});
+    d3.select('#sc-prev').on('click',()=>{if(seasonIdx>0){seasonIdx--;d3.select('#sc-range').property('value',seasonIdx);draw();drawTrace();}});
+    d3.select('#sc-next').on('click',()=>{if(seasonIdx<SEASONS.length-1){seasonIdx++;d3.select('#sc-range').property('value',seasonIdx);draw();drawTrace();}});
+    d3.select('#sc-search').on('change',e=>{const id=lookupId(e.target.value); if(id)trace(id);});
+    d3.select('#sc-reset').on('click',()=>{traced=null;iso=null;document.getElementById('sc-search').value='';
+      d3.select('#sc-legend').selectAll('.legrow').classed('muted',false);drawTrace();applyDim();});
+  }
+  function resize(){ size(); frame(); draw(); drawTrace(); }
+  return {init,resize};
+})();
+
+/* ================= ACT II — trajectory ================= */
+const Traj=(function(){
+  const METRICS=[
+    {k:'p',lab:'Points',u:'/g',zero:true},{k:'tpm',lab:'3-Pt Made',u:'/g',zero:true},
+    {k:'ftm',lab:'Free Throws',u:'/g',zero:true},{k:'twm',lab:'2-Pt Made',u:'/g',zero:true},
+    {k:'a',lab:'Assists',u:'/g',zero:true},{k:'r',lab:'Rebounds',u:'/g',zero:true},
+    {k:'ts',lab:'True Shooting',u:'%',zero:false},{k:'ug',lab:'Usage',u:'%',zero:false},
+    {k:'im',lab:'VORP',u:'',zero:false,onSeason:true}];
+  const FEAT=[['antetgi01','Giannis'],['jokicni01','Jokić'],['tatumja01','Tatum'],
+    ['curryst01','Curry'],['goberru01','Gobert'],['hardeja01','Harden']];
+  const val=(s,m)=> m.onSeason? s.im : s.st[m.k];
+  let cur=null;
+  function chips(){ const box=d3.select('#tr-chips'); box.selectAll('*').remove();
+    FEAT.forEach(([id,lab])=>{ if(!PLAYERS[id])return;
+      box.append('button').attr('class','chip').attr('data-id',id).text(lab).on('click',()=>select(id)); }); }
+  function setChip(id){ d3.selectAll('#tr-chips .chip').classed('active',function(){return this.dataset.id===id;}); }
+  function select(id){ const p=PLAYERS[id]; if(!p)return; cur={id,...p}; setChip(id); head(); ribbon(); grid(); }
+  function head(){
+    const s=cur.s, yrs=s.map(d=>d.yr), tm=[...new Set(s.map(d=>d.tm))], pos=[...new Set(s.map(d=>d.po))];
+    const arcs=[...new Set(s.map(d=>d.ar))];
+    document.getElementById('tr-head').innerHTML=
+      `<span style="font-family:Oswald;font-weight:700;font-size:22px">${cur.n}</span> `+
+      `<span class="mono" style="color:var(--ink-3);font-size:12px">${Math.min(...yrs)}–${Math.max(...yrs)} · ${s.length} seasons · ${pos.join('/')} · ${tm.join(', ')} · ${arcs.length} archetype${arcs.length>1?'s':''}</span>`;
+  }
+  function ribbon(){
+    const svg=d3.select('#ribbon'); svg.selectAll('*').remove();
+    const [W,H]=svgBox(svg.node(),58); svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const x=d3.scaleBand().domain(SEASONS).range([0,W]).paddingInner(.08);
+    const byYr={}; cur.s.forEach(s=>byYr[s.yr]=s);
+    SEASONS.forEach(yr=>{ const s=byYr[yr],gx=x(yr),bw=x.bandwidth();
+      if(s){ svg.append('rect').attr('x',gx).attr('y',4).attr('width',bw).attr('height',32).attr('rx',5)
+          .attr('fill',`var(--ar${s.ar})`).style('cursor','pointer')
+          .on('mouseover',ev=>{tip.innerHTML=playerTipHTML({...s,name:cur.n,pid:cur.id});tip.style.opacity=1;moveTip(ev);setHover(yr);})
+          .on('mousemove',moveTip).on('mouseout',()=>{hideTip();setHover(null);});
+        const tag=ARNAME[s.ar].split(' ')[0];
+        if(bw>28)svg.append('text').attr('class','rib-lab').attr('x',gx+bw/2).attr('y',24).attr('text-anchor','middle').text(tag.length>7?tag.slice(0,6)+'…':tag);
+      } else svg.append('rect').attr('x',gx).attr('y',4).attr('width',bw).attr('height',32).attr('rx',5).attr('fill','var(--hair)');
+      svg.append('text').attr('class','rib-yr').attr('x',gx+bw/2).attr('y',50).attr('text-anchor','middle').text("'"+String(yr).slice(2));
+    });
+  }
+  function grid(){
+    const g=d3.select('#tr-grid'); g.selectAll('*').remove();
+    const s=cur.s.slice().sort((a,b)=>a.yr-b.yr); const ext=d3.extent(s,d=>d.yr);
+    METRICS.forEach(m=>{
+      const cell=g.append('div').attr('class','sm');
+      const top=cell.append('div').attr('class','sm-top');
+      top.append('span').attr('class','sm-lab').text(m.lab);
+      const cur2=top.append('span').attr('class','sm-cur');
+      const W=188,H=80,pad={l:4,r:6,t:9,b:15};
+      const svg=cell.append('svg').attr('viewBox',`0 0 ${W} ${H}`);
+      const pts=s.filter(d=>val(d,m)!=null).map(d=>({yr:d.yr,v:val(d,m),ar:d.ar,s:d}));
+      const x=d3.scaleLinear().domain(ext[0]===ext[1]?[ext[0]-1,ext[1]+1]:ext).range([pad.l+5,W-pad.r-5]);
+      let lo=d3.min(pts,d=>d.v),hi=d3.max(pts,d=>d.v); if(m.zero)lo=0; if(lo===hi){lo=m.zero?0:lo-1;hi+=1;}
+      const pdv=(hi-lo)*.16||1; const y=d3.scaleLinear().domain([lo-(m.zero?0:pdv),hi+pdv]).range([H-pad.b,pad.t]);
+      svg.append('line').attr('class','sm-base').attr('x1',pad.l).attr('x2',W-pad.r).attr('y1',H-pad.b).attr('y2',H-pad.b);
+      svg.append('text').attr('class','sm-yt').attr('x',pad.l).attr('y',pad.t+3).text(hi.toFixed(hi<10?1:0));
+      const line=d3.line().x(d=>x(d.yr)).y(d=>y(d.v)).curve(d3.curveMonotoneX);
+      const area=d3.area().x(d=>x(d.yr)).y0(H-pad.b).y1(d=>y(d.v)).curve(d3.curveMonotoneX);
+      if(pts.length>1){ svg.append('path').attr('class','sm-area').attr('fill','var(--ink-2)').attr('d',area(pts));
+        svg.append('path').attr('class','sm-line').attr('d',line(pts)); }
+      const guide=svg.append('line').attr('class','sm-guide').attr('y1',pad.t-3).attr('y2',H-pad.b).style('opacity',0);
+      const ng=svg.append('g');
+      ng.selectAll('circle').data(pts).join('circle').attr('class',d=>`sm-node node-ar${d.ar}`)
+        .attr('cx',d=>x(d.yr)).attr('cy',d=>y(d.v)).attr('r',pts.length>9?2.6:3.2)
+        .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML({...d.s,name:cur.n,pid:cur.id});tip.style.opacity=1;moveTip(ev);setHover(d.yr);})
+        .on('mousemove',moveTip).on('mouseout',()=>{hideTip();setHover(null);});
+      cell.node().__up=(yr)=>{ const d=yr==null?null:pts.find(p=>p.yr===yr);
+        guide.style('opacity',d?1:0); if(d)guide.attr('x1',x(d.yr)).attr('x2',x(d.yr));
+        ng.selectAll('circle').classed('big',p=>yr!=null&&p.yr===yr).attr('r',p=>(yr!=null&&p.yr===yr)?4.6:(pts.length>9?2.6:3.2));
+        const shown=d||pts[pts.length-1];
+        cur2.html(shown?`${shown.v==null?'—':shown.v.toFixed(1)}<span class="u">${m.u}</span>`:''); };
+      cell.node().__up(null);
+    });
+  }
+  function setHover(yr){ document.querySelectorAll('#tr-grid .sm').forEach(c=>c.__up&&c.__up(yr)); }
+  function init(){ chips();
+    d3.select('#tr-search').on('change',e=>{const id=lookupId(e.target.value); if(id)select(id);});
+    d3.select('#tr-reset').on('click',()=>{document.getElementById('tr-search').value='';select('antetgi01');});
+    select('antetgi01'); }
+  function resize(){ if(cur){ ribbon(); } }
+  return {init,resize};
+})();
+
+/* ================= ACT III — streamgraph ================= */
+const Stream=(function(){
+  const svg=d3.select('#stream'); let iso=null;
+  const data=SEASONS.map(yr=>{ const o={yr}; ARCH.forEach(a=>o[a.id]=0);
+    ROWS.forEach(r=>{ if(r.yr===yr && r.st.tpm!=null) o[r.ar]+=r.st.tpm; }); return o; });
+  const keys=ARCH.map(a=>String(a.id));
+  function draw(){
+    svg.selectAll('*').remove();
+    const n=svg.node(),[W,H]=svgBox(n,400); svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const M={l:30,r:14,t:14,b:26};
+    const x=d3.scaleLinear().domain(d3.extent(SEASONS)).range([M.l,W-M.r]);
+    const stack=d3.stack().keys(keys).offset(d3.stackOffsetWiggle).order(d3.stackOrderInsideOut);
+    const series=stack(data);
+    const ylo=d3.min(series,s=>d3.min(s,d=>d[0])),yhi=d3.max(series,s=>d3.max(s,d=>d[1]));
+    const y=d3.scaleLinear().domain([ylo,yhi]).range([H-M.b,M.t]);
+    const area=d3.area().x(d=>x(d.data.yr)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveBasis);
+    // x ticks
+    SEASONS.forEach((yr,i)=>{ if(i%2!==0 && i!==SEASONS.length-1)return;
+      svg.append('text').attr('class','axtxt').attr('x',x(yr)).attr('y',H-M.b+15).attr('text-anchor','middle').text("'"+String(yr).slice(2)); });
+    svg.append('g').selectAll('path').data(series).join('path')
+      .attr('class','stream-area').attr('fill',d=>`var(--ar${d.key})`).attr('d',area)
+      .classed('mut',d=>iso!=null&&+d.key!==iso)
+      .on('mouseover',(ev,d)=>{ showStreamTip(ev,+d.key); })
+      .on('mousemove',ev=>{ if(window.__streamKey!=null) showStreamTip(ev,window.__streamKey); })
+      .on('mouseout',hideTip)
+      .on('click',(ev,d)=>{ iso=iso===+d.key?null:+d.key; draw(); syncLeg(); });
+    // guide group
+    svg.append('line').attr('class','stream-guide').attr('id','st-guide').attr('y1',M.t).attr('y2',H-M.b).style('opacity',0);
+    svg.__x=x; svg.__M=M; svg.__H=H;
+  }
+  function showStreamTip(ev,key){
+    window.__streamKey=key;
+    const x=svg.node().__x; const [mx]=d3.pointer(ev,svg.node());
+    // nearest season
+    let best=SEASONS[0],bd=1e9; SEASONS.forEach(yr=>{const d=Math.abs(x(yr)-mx); if(d<bd){bd=d;best=yr;}});
+    const row=data.find(d=>d.yr===best);
+    const tot=d3.sum(ARCH,a=>row[a.id]);
+    d3.select('#st-guide').style('opacity',1).attr('x1',x(best)).attr('x2',x(best));
+    const val=row[key];
+    tip.innerHTML=`<div class="t-name">${best}</div>`+
+      `<div class="t-arch"><span class="t-sw" style="background:var(--ar${key})"></span>${ARNAME[key]}</div>`+
+      `<div class="t-row"><span class="l">This archetype</span><span class="v">${val.toFixed(1)}/g</span></div>`+
+      `<div class="t-row"><span class="l">League total</span><span class="v">${tot.toFixed(0)}/g</span></div>`+
+      `<div class="t-row"><span class="l">Share</span><span class="v">${(100*val/tot).toFixed(0)}%</span></div>`;
+    tip.style.opacity=1; moveTip(ev);
+  }
+  function syncLeg(){ d3.select('#st-legend').selectAll('.legrow').classed('muted',function(){return iso!=null&&+this.dataset.ar!==iso;}); }
+  function legend(){ const box=d3.select('#st-legend'); box.selectAll('*').remove();
+    ARCH.forEach(a=>{ box.append('button').attr('class','legrow').attr('data-ar',a.id)
+      .html(`<span class="legsw sw${a.id}"></span>${a.name}`)
+      .on('click',()=>{iso=iso===a.id?null:a.id;draw();syncLeg();}); }); }
+  function init(){ legend(); draw(); }
+  function resize(){ draw(); syncLeg(); }
+  return {init,resize};
+})();
+
+/* ================= ACT IV — sankey ================= */
+const Sankey=(function(){
+  const svg=d3.select('#sankey'); let year=2026;
+  const SRC=[{k:'p2',lab:'Interior · 2-pt'},{k:'p3',lab:'Perimeter · 3-pt'},{k:'pf',lab:'Free throws'}];
+  const SRCCOL={p2:'var(--ink-2)',p3:'var(--ar0)',pf:'var(--ar4)'};
+  function agg(yr){
+    const A=ARCH.map(a=>({id:a.id,name:a.name,p2:0,p3:0,pf:0}));
+    const idx={}; A.forEach(a=>idx[a.id]=a);
+    ROWS.forEach(r=>{ if(r.yr!==yr)return; const a=idx[r.ar];
+      a.p2+=2*(r.st.twm||0); a.p3+=3*(r.st.tpm||0); a.pf+=(r.st.ftm||0); });
+    A.forEach(a=>a.tot=a.p2+a.p3+a.pf);
+    return A;
+  }
+  function ribbon(x0,x1,y0a,y0b,w){
+    const xi=d3.interpolateNumber(x0,x1),c=.5,x2=xi(c),x3=xi(1-c);
+    return `M${x0},${y0a} C${x2},${y0a} ${x3},${y0b} ${x1},${y0b} `+
+           `L${x1},${y0b+w} C${x3},${y0b+w} ${x2},${y0a+w} ${x0},${y0a+w} Z`;
+  }
+  function draw(){
+    svg.selectAll('*').remove();
+    const n=svg.node(),[W,H]=svgBox(n,440); svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const M={l:8,r:8,t:26,b:10}, nodeW=13;
+    let A=agg(year).filter(a=>a.tot>0).sort((a,b)=>b.tot-a.tot);
+    const srcTot={p2:d3.sum(A,d=>d.p2),p3:d3.sum(A,d=>d.p3),pf:d3.sum(A,d=>d.pf)};
+    const grand=srcTot.p2+srcTot.p3+srcTot.pf;
+    const colL=M.l+120, colR=W-M.r-150;
+    const gapL=7, gapR=16;
+    const availL=(H-M.t-M.b)-gapL*(A.length-1);
+    const availR=(H-M.t-M.b)-gapR*(SRC.length-1);
+    const scale=Math.min(availL/grand, availR/grand);
+    // left nodes
+    let yy=M.t; A.forEach(a=>{a.h=a.tot*scale;a.y0=yy;a.y1=yy+a.h;a._o=yy;yy+=a.h+gapL;});
+    // center left column vertically
+    const usedL=yy-gapL-M.t; const offL=(H-M.t-M.b-usedL)/2;
+    A.forEach(a=>{a.y0+=offL;a.y1+=offL;a._o+=offL;});
+    // right nodes
+    const src=SRC.map(s=>({...s,v:srcTot[s.k]}));
+    let ry=M.t; src.forEach(s=>{s.h=s.v*scale;s.y0=ry;s.y1=ry+s.h;s._o=ry;ry+=s.h+gapR;});
+    const usedR=ry-gapR-M.t; const offR=(H-M.t-M.b-usedR)/2;
+    src.forEach(s=>{s.y0+=offR;s.y1+=offR;s._o+=offR;});
+    const srcByK={}; src.forEach(s=>srcByK[s.k]=s);
+    // column headers
+    svg.append('text').attr('class','scol-lab').attr('x',colL).attr('y',14).text('Archetype');
+    svg.append('text').attr('class','scol-lab').attr('x',colR+nodeW).attr('y',14).attr('text-anchor','end').text('Scoring source · pts/g');
+    // links
+    const lg=svg.append('g');
+    A.forEach(a=>{ SRC.forEach(s=>{ const v=a[s.k]; if(v<=0)return; const w=v*scale; const sd=srcByK[s.k];
+      lg.append('path').attr('class','slink').attr('fill',`var(--ar${a.id})`).attr('fill-opacity',.5)
+        .attr('d',ribbon(colL+nodeW,colR,a._o,sd._o,w))
+        .on('mouseover',function(ev){ d3.select(this).attr('fill-opacity',.8);
+          tip.innerHTML=`<div class="t-arch"><span class="t-sw" style="background:var(--ar${a.id})"></span>${a.name}</div>`+
+            `<div class="t-row"><span class="l">${s.lab}</span><span class="v">${v.toFixed(0)} pts/g</span></div>`+
+            `<div class="t-row"><span class="l">of their offense</span><span class="v">${(100*v/a.tot).toFixed(0)}%</span></div>`;
+          tip.style.opacity=1;moveTip(ev); })
+        .on('mousemove',moveTip).on('mouseout',function(){d3.select(this).attr('fill-opacity',.5);hideTip();});
+      a._o+=w; sd._o+=w; });
+    });
+    // left node rects + labels
+    const ng=svg.append('g');
+    A.forEach(a=>{ ng.append('rect').attr('x',colL).attr('y',a.y0).attr('width',nodeW).attr('height',Math.max(1,a.h))
+        .attr('rx',2).attr('fill',`var(--ar${a.id})`);
+      ng.append('text').attr('x',colL-7).attr('y',(a.y0+a.y1)/2).attr('text-anchor','end').attr('dominant-baseline','middle')
+        .attr('class','snode').append('tspan').text(a.name).style('font-family','Oswald').style('font-weight',600).style('font-size','11px').attr('fill','var(--ink)');
+    });
+    // right node rects + labels
+    src.forEach(s=>{ svg.append('rect').attr('x',colR).attr('y',s.y0).attr('width',nodeW).attr('height',Math.max(1,s.h))
+        .attr('rx',2).attr('fill',SRCCOL[s.k]);
+      const tg=svg.append('text').attr('x',colR+nodeW+8).attr('y',(s.y0+s.y1)/2).attr('dominant-baseline','middle');
+      tg.append('tspan').text(s.lab).style('font-family','Oswald').style('font-weight',600).style('font-size','11.5px').attr('fill','var(--ink)');
+      tg.append('tspan').text(`  ${s.v.toFixed(0)} (${(100*s.v/grand).toFixed(0)}%)`).attr('class','sval');
+    });
+  }
+  function init(){
+    draw();
+    d3.selectAll('#sk-era button').on('click',function(){ year=+this.dataset.y;
+      d3.selectAll('#sk-era button').classed('on',false); d3.select(this).classed('on',true); draw(); });
+  }
+  function resize(){ draw(); }
+  return {init,resize};
+})();
+
+/* ================= ACT V — beeswarm ================= */
+const Swarm=(function(){
+  const svg=d3.select('#swarm'); let idx=SEASONS.length-1;
+  function draw(){
+    const yr=SEASONS[idx]; document.getElementById('be-year').textContent=yr;
+    svg.selectAll('*').remove();
+    const n=svg.node(),[W,H]=svgBox(n,400); svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const M={l:16,r:16,t:20,b:40};
+    const rows=ROWS.filter(r=>r.yr===yr && r.st.ftm!=null).map(r=>({...r,v:r.st.ftm}));
+    const maxV=d3.max(ROWS,r=>r.st.ftm||0);
+    const x=d3.scaleLinear().domain([0,maxV]).range([M.l+8,W-M.r-8]);
+    const cy=(H-M.b+M.t)/2;
+    const mean=d3.mean(rows,d=>d.v);
+    // axis
+    svg.append('line').attr('class','axis-line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',H-M.b).attr('y2',H-M.b);
+    const ticks=x.ticks(6);
+    ticks.forEach(t=>{ svg.append('line').attr('class','grid-line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',M.t).attr('y2',H-M.b);
+      svg.append('text').attr('class','axtxt').attr('x',x(t)).attr('y',H-M.b+15).attr('text-anchor','middle').text(t); });
+    svg.append('text').attr('class','axcap').attr('x',W-M.r).attr('y',H-M.b+32).attr('text-anchor','end').text('Free throws made / game →');
+    // mean line
+    svg.append('line').attr('class','bee-mean').attr('x1',x(mean)).attr('x2',x(mean)).attr('y1',M.t).attr('y2',H-M.b);
+    svg.append('text').attr('class','axtxt').attr('x',x(mean)).attr('y',M.t-4).attr('text-anchor','middle').attr('fill','var(--ink-2)').text(`avg ${mean.toFixed(1)}`);
+    const r=rows.length>360?2.6:3.1;
+    rows.forEach(d=>{d.x=x(d.v);d.y=cy;});
+    const sim=d3.forceSimulation(rows)
+      .force('x',d3.forceX(d=>x(d.v)).strength(1))
+      .force('y',d3.forceY(cy).strength(.06))
+      .force('collide',d3.forceCollide(r+.7))
+      .stop();
+    for(let i=0;i<160;i++) sim.tick();
+    rows.forEach(d=>{ d.y=Math.max(M.t+r,Math.min(H-M.b-r,d.y)); });
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('class',d=>`bee ar${d.ar}`).attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',r)
+      .on('mouseover',(ev,d)=>{tip.innerHTML=
+        `<div class="t-name">${d.name}</div><div class="t-meta">${d.yr} · ${d.tm} · ${d.po}</div>`+
+        `<div class="t-arch"><span class="t-sw" style="background:var(--ar${d.ar})"></span>${ARNAME[d.ar]}</div>`+
+        `<div class="t-row"><span class="l">Free throws made</span><span class="v">${d.st.ftm}/g</span></div>`+
+        `<div class="t-row"><span class="l">Attempts</span><span class="v">${d.st.fta}/g</span></div>`+
+        `<div class="t-row"><span class="l">FT%</span><span class="v">${d.st.ftp==null?'—':d.st.ftp}</span></div>`;
+        tip.style.opacity=1;moveTip(ev);})
+      .on('mousemove',moveTip).on('mouseout',hideTip);
+    // label top 3
+    rows.slice().sort((a,b)=>b.v-a.v).slice(0,3).forEach(d=>{
+      svg.append('text').attr('class','bee-lab').attr('x',d.x).attr('y',d.y-6).attr('text-anchor','middle')
+        .text(d.name.split(' ').slice(-1)[0]);
+    });
+  }
+  function legend(){ const box=d3.select('#be-legend'); box.selectAll('*').remove();
+    ARCH.forEach(a=> box.append('span').attr('class','legrow').style('cursor','default')
+      .html(`<span class="legsw sw${a.id}"></span>${a.name}`)); }
+  function init(){ legend(); draw();
+    d3.select('#be-range').on('input',e=>{idx=+e.target.value;draw();});
+    d3.select('#be-prev').on('click',()=>{if(idx>0){idx--;d3.select('#be-range').property('value',idx);draw();}});
+    d3.select('#be-next').on('click',()=>{if(idx<SEASONS.length-1){idx++;d3.select('#be-range').property('value',idx);draw();}});
+  }
+  function resize(){ draw(); }
+  return {init,resize};
+})();
+
+/* ================= boot + resize ================= */
+function redrawAll(){
+  Scatter.resize(); Traj.resize(); Stream.resize(); Sankey.resize(); Swarm.resize();
+}
+Scatter.init(); Traj.init(); Stream.init(); Sankey.init(); Swarm.init();
+const redrawDebounced=debounce(redrawAll,120);
+window.addEventListener('resize', redrawDebounced);
+/* Redraw when a chart's box actually gets a real size (Live Server first paint is often 0×0) */
+if(typeof ResizeObserver!=='undefined'){
+  ['#scatter','#stream','#sankey','#swarm','#ribbon'].forEach(sel=>{
+    const el=document.querySelector(sel); if(!el)return;
+    let lw=el.clientWidth, lh=el.clientHeight;
+    new ResizeObserver(()=>{
+      const w=el.clientWidth, h=el.clientHeight;
+      if(w<2||h<2)return;
+      if(w===lw&&h===lh)return;
+      lw=w; lh=h; redrawDebounced();
+    }).observe(el);
+  });
+}
+/* Extra passes after fonts/layout settle */
+requestAnimationFrame(()=>requestAnimationFrame(redrawAll));
+setTimeout(redrawAll,250);
+  })
+  .catch(err => {
+    console.error('Could not load data.json:', err);
+    const show = () => {
+      const b = document.createElement('div');
+      b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;background:#e34948;color:#fff;font:600 13px/1.5 system-ui,sans-serif;padding:10px 16px;text-align:center';
+      b.textContent = 'Could not load data.json — open perimeter-revolution/index.html with Live Server (keep data.json next to it).';
+      document.body.appendChild(b);
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  });
+</script>
+</html>
