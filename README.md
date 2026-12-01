@@ -5,9 +5,7 @@ reorganized the NBA across thirteen seasons. It weaves five coordinated views
 of the same 4,324 player-seasons into one narrative with a thesis: *the three
 dissolved the boundaries between player types — versatility won.*
 
-Built for CSE 478 — Amrit Sahai, Aryan Desai, Payton Leather. This is the
-companion to the `archetype-similarity-map` project and reuses its archetype
-model and data.
+Built for CSE 478 — Amrit Sahai, Aryan Desai, Payton Leather. 
 
 ## The five views
 
