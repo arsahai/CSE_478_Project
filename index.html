@@ -146,18 +146,25 @@ svg{display:block;width:100%;overflow:visible}
 .axtxt{fill:var(--ink-3);font-size:10px;font-family:"IBM Plex Mono",monospace}
 
 /* scatter */
-#scatter{height:clamp(420px,58vh,600px)}
+#scatter{height:clamp(420px,58vh,600px);overflow:hidden;cursor:grab}
+#scatter:active{cursor:grabbing}
 .dot{stroke:var(--surface);stroke-width:.7;cursor:pointer;fill-opacity:.9;transition:opacity .18s}
 .dot.ar0{fill:var(--ar0)}.dot.ar1{fill:var(--ar1)}.dot.ar2{fill:var(--ar2)}.dot.ar3{fill:var(--ar3)}
 .dot.ar4{fill:var(--ar4)}.dot.ar5{fill:var(--ar5)}.dot.ar6{fill:var(--ar6)}.dot.ar7{fill:var(--ar7)}
-.dot.dim{opacity:.06}.dot.hot{stroke:var(--ink);stroke-width:1.8}
+.dot.dim{opacity:.06}.dot.hot{stroke:var(--ink);stroke-width:1.8;fill-opacity:1}
 .quad{fill:var(--ink-3);font-size:10px;font-family:"Oswald",sans-serif;
   letter-spacing:.07em;text-transform:uppercase;opacity:.5}
 .traj-line{fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linejoin:round;opacity:.85}
 .traj-line.halo{stroke:var(--surface);stroke-width:5;opacity:.9}
 .traj-node{stroke:var(--surface);stroke-width:1.4}
 .traj-lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;fill:var(--ink);
-  paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+  paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.traj-lead{stroke:var(--ink-3);stroke-width:1;opacity:.55;pointer-events:none}
+/* during live pan/zoom: skip opacity transitions */
+.plot.zooming .dot{transition:none}
+.zoomctl{position:absolute;right:18px;top:18px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3}
+.zoomctl .icbtn{width:30px;height:30px;background:var(--panel);box-shadow:var(--shadow);font-size:16px;font-weight:700}
+.zoomctl .btn{background:var(--panel);box-shadow:var(--shadow)}
 
 /* ribbon + small multiples (trajectory) */
 #ribbon{height:58px}
@@ -197,12 +204,15 @@ svg{display:block;width:100%;overflow:visible}
 .sval{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--ink-3)}
 
 /* beeswarm */
-#swarm{height:clamp(380px,50vh,460px)}
+#swarm{height:clamp(380px,50vh,460px);overflow:hidden;cursor:grab}
+#swarm:active{cursor:grabbing}
 .bee{stroke:var(--surface);stroke-width:.6;cursor:pointer}
 .bee.ar0{fill:var(--ar0)}.bee.ar1{fill:var(--ar1)}.bee.ar2{fill:var(--ar2)}.bee.ar3{fill:var(--ar3)}
 .bee.ar4{fill:var(--ar4)}.bee.ar5{fill:var(--ar5)}.bee.ar6{fill:var(--ar6)}.bee.ar7{fill:var(--ar7)}
+.bee.dim{opacity:.08}.bee.hot{stroke:var(--ink);stroke-width:1.8}
 .bee-lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;fill:var(--ink);
-  paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+  paint-order:stroke;stroke:var(--surface);stroke-width:3px;pointer-events:none}
+.bee-lead{stroke:var(--ink-3);stroke-width:1;opacity:.55;pointer-events:none}
 .bee-mean{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:4 3;opacity:.6}
 
 /* finale */
@@ -365,12 +375,16 @@ footer b{color:var(--ink-2);font-weight:600}
         <div class="ctl"><button class="icbtn" id="sc-prev">‹</button><span class="season-val" id="sc-year">2026</span><button class="icbtn" id="sc-next">›</button></div>
         <input type="range" id="sc-range" min="0" max="12" value="12" step="1" aria-label="Season">
         <input class="search" id="sc-search" list="plist" placeholder="Trace a player…" autocomplete="off">
-        <button class="btn ghost" id="sc-reset">Clear</button>
+        <button class="btn ghost" id="sc-reset">Reset</button>
       </div>
       <div class="vizbody">
         <svg id="scatter"></svg>
+        <div class="zoomctl" role="group" aria-label="Zoom">
+          <button class="icbtn" id="sc-zin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icbtn" id="sc-zout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        </div>
         <div class="legend" id="sc-legend"></div>
-        <div class="caption"><b>How to read it:</b> left–right runs perimeter shooting → interior; bottom–top runs role player → high-usage creator. Click an archetype to isolate it; search a name to trace that player's whole career path through the space.</div>
+        <div class="caption"><b>How to read it:</b> left–right runs perimeter shooting → interior; bottom–top runs role player → high-usage creator. Click an archetype to isolate it; search or click a name to trace a career (zooms to their path). Pinch or use <b>+ / −</b> to zoom; drag to pan. Two-finger scroll moves the page. Reset restores the full view.</div>
       </div>
     </div>
   </section>
@@ -448,13 +462,18 @@ footer b{color:var(--ink-2);font-weight:600}
     <div class="vizcard rv">
       <div class="vizhead">
         <span class="vt">Free Throws Made — one dot per rotation player</span>
+        <button class="btn ghost" id="be-zreset" type="button" title="Reset zoom" aria-label="Reset zoom">Reset</button>
         <div class="ctl"><button class="icbtn" id="be-prev">‹</button><span class="season-val" id="be-year">2026</span><button class="icbtn" id="be-next">›</button></div>
         <input type="range" id="be-range" min="0" max="12" value="12" step="1" aria-label="Season">
       </div>
       <div class="vizbody">
         <svg id="swarm"></svg>
+        <div class="zoomctl" role="group" aria-label="Zoom">
+          <button class="icbtn" id="be-zin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icbtn" id="be-zout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        </div>
         <div class="legend" id="be-legend"></div>
-        <div class="caption">Horizontal position is free throws made per game; color is archetype; the dashed line marks the league average. The distribution is lopsided by design — most players sit near the average, and a thin tail of <b>High-Usage Scorers</b> stretches far to the right. Hover a dot for the player.</div>
+        <div class="caption">Horizontal position is free throws made per game; color is archetype; the dashed line marks the league average. The distribution is lopsided by design — most players sit near the average, and a thin tail of <b>High-Usage Scorers</b> stretches far to the right. Click a player to zoom in; pinch or use <b>+ / −</b> to zoom; drag to pan. Reset restores the full view.</div>
       </div>
     </div>
   </section>
@@ -566,61 +585,290 @@ function svgBox(node, fallbackH){
 
 /* ================= ACT I — scatter ================= */
 const Scatter=(function(){
-  const svg=d3.select('#scatter'); let W,H,x,y,r;
+  const svg=d3.select('#scatter'); let W,H,x,y,r,xBase,yBase,zoomer,plot;
   let seasonIdx=SEASONS.length-1, iso=null, traced=null;
+  let xDom=DOMAIN.x.slice(), yDom=DOMAIN.y.slice();
+  let zoomRaf=null, zoomLive=null, dotNodes=null;
   const M={l:16,r:16,t:16,b:16};
+  const ZMIN=1, ZMAX=14;
+  function ensureClip(){
+    let defs=svg.select('defs');
+    if(defs.empty()) defs=svg.append('defs');
+    let clip=defs.select('#sc-clip');
+    if(clip.empty()){
+      clip=defs.append('clipPath').attr('id','sc-clip');
+      clip.append('rect');
+    }
+    clip.select('rect').attr('x',0).attr('y',0).attr('width',W).attr('height',H);
+    plot=svg.select('g.plot');
+    if(plot.empty()) plot=svg.append('g').attr('class','plot').attr('clip-path','url(#sc-clip)');
+  }
   function size(){ const n=svg.node(); [W,H]=svgBox(n,420);
     svg.attr('viewBox',`0 0 ${W} ${H}`);
-    x=d3.scaleLinear().domain(DOMAIN.x).range([M.l+10,W-M.r-10]);
-    y=d3.scaleLinear().domain(DOMAIN.y).range([H-M.b-10,M.t+10]);
-    r=d3.scaleSqrt().domain([Math.min(0,-1),VMAX]).range([2.2,13]); }
+    ensureClip();
+    xBase=d3.scaleLinear().domain(DOMAIN.x).range([M.l+10,W-M.r-10]);
+    yBase=d3.scaleLinear().domain(DOMAIN.y).range([H-M.b-10,M.t+10]);
+    r=d3.scaleSqrt().domain([Math.min(0,-1),VMAX]).range([2.2,13]);
+    const t=d3.zoomTransform(n);
+    x=t.rescaleX(xBase); y=t.rescaleY(yBase);
+    xDom=x.domain(); yDom=y.domain(); }
   function frame(){
-    svg.selectAll('.bg').remove();
-    const g=svg.append('g').attr('class','bg');
-    g.append('line').attr('class','axis-line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',M.t).attr('y2',H-M.b);
-    g.append('line').attr('class','axis-line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(0)).attr('y2',y(0));
-    const q=[['Perimeter',M.l+6,y(0)-8,'start'],['Interior',W-M.r-6,y(0)-8,'end'],
-             ['High usage',x(0)+8,M.t+14,'start'],['Role',x(0)+8,H-M.b-6,'start']];
-    q.forEach(d=>g.append('text').attr('class','quad').attr('x',d[1]).attr('y',d[2]).attr('text-anchor',d[3]).text(d[0]));
+    let g=plot.select('g.bg');
+    if(g.empty()) g=plot.insert('g',':first-child').attr('class','bg');
+    const showV=xDom[0]<=0 && xDom[1]>=0;
+    const showH=yDom[0]<=0 && yDom[1]>=0;
+    let v=g.select('line.axis-v');
+    if(showV){
+      if(v.empty()) v=g.append('line').attr('class','axis-line axis-v');
+      v.attr('x1',x(0)).attr('x2',x(0)).attr('y1',0).attr('y2',H);
+    } else v.remove();
+    let h=g.select('line.axis-h');
+    if(showH){
+      if(h.empty()) h=g.append('line').attr('class','axis-line axis-h');
+      h.attr('x1',0).attr('x2',W).attr('y1',y(0)).attr('y2',y(0));
+    } else h.remove();
+    const q=[
+      ['Perimeter','q0',M.l+6,Math.min(H-M.b-8,Math.max(M.t+12,y(0)-8)),'start'],
+      ['Interior','q1',W-M.r-6,Math.min(H-M.b-8,Math.max(M.t+12,y(0)-8)),'end'],
+      ['High usage','q2',Math.min(W-M.r-8,Math.max(M.l+8,x(0)+8)),M.t+14,'start'],
+      ['Role','q3',Math.min(W-M.r-8,Math.max(M.l+8,x(0)+8)),H-M.b-6,'start']
+    ];
+    q.forEach(d=>{
+      let t=g.select('text.'+d[1]);
+      if(t.empty()) t=g.append('text').attr('class','quad '+d[1]).text(d[0]);
+      t.attr('x',d[2]).attr('y',d[3]).attr('text-anchor',d[4]);
+    });
+  }
+  function cacheDots(){
+    dotNodes=plot.selectAll('.dot').nodes();
+  }
+  function paintDotsFast(){
+    const nodes=dotNodes||plot.selectAll('.dot').nodes();
+    for(let i=0;i<nodes.length;i++){
+      const el=nodes[i], d=el.__data__;
+      el.setAttribute('cx', x(d.cx));
+      el.setAttribute('cy', y(d.cy));
+    }
+  }
+  // move existing trajectory geometry + labels — no label collision work
+  function paintTraceLite(){
+    if(!traced) return;
+    const g=plot.select('g.trace');
+    if(g.empty()) return;
+    const nodeSel=g.selectAll('circle');
+    const pts=nodeSel.data();
+    if(!pts.length) return;
+    const line=d3.line().x(d=>x(d.cx)).y(d=>y(d.cy)).curve(d3.curveCatmullRom.alpha(.6));
+    const pathD=line(pts);
+    g.selectAll('path.traj-line').each(function(){ this.setAttribute('d', pathD); });
+    nodeSel.each(function(p){
+      this.setAttribute('cx', x(p.cx));
+      this.setAttribute('cy', y(p.cy));
+    });
+    // keep name/year glued to anchors using stored pixel offsets
+    g.selectAll('.traj-lab').each(function(d){
+      if(!d) return;
+      const pt=d.end==='start'?pts[0]:pts[pts.length-1];
+      const ax=x(pt.cx), ay=y(pt.cy);
+      this.setAttribute('x', ax+d.dx);
+      this.setAttribute('y', ay+d.dy);
+    });
+    g.selectAll('.traj-lead').each(function(d){
+      if(!d) return;
+      const pt=d.end==='start'?pts[0]:pts[pts.length-1];
+      const ax=x(pt.cx), ay=y(pt.cy);
+      this.setAttribute('x1', ax);
+      this.setAttribute('y1', ay);
+      this.setAttribute('x2', ax+d.dx);
+      this.setAttribute('y2', ay+d.dy+d.leadAdj);
+    });
+  }
+  function applyZoomTransform(t){
+    x=t.rescaleX(xBase);
+    y=t.rescaleY(yBase);
+    xDom=x.domain(); yDom=y.domain();
+    frame();
+    paintDotsFast();
+    paintTraceLite();
+  }
+  function onZoomStart(){
+    plot.classed('zooming', true);
+    cacheDots();
+  }
+  function onZoom(ev){
+    zoomLive=ev.transform;
+    if(zoomRaf!=null) return;
+    zoomRaf=requestAnimationFrame(()=>{
+      zoomRaf=null;
+      if(zoomLive) applyZoomTransform(zoomLive);
+    });
+  }
+  function onZoomEnd(ev){
+    if(zoomRaf!=null){ cancelAnimationFrame(zoomRaf); zoomRaf=null; }
+    zoomLive=null;
+    plot.classed('zooming', false);
+    applyZoomTransform(ev.transform);
+    drawTrace(); // full labels only after pan/zoom settles
+    cacheDots();
+  }
+  function fitDomain(){
+    const pts=PLAYERS[traced].s;
+    let x0=d3.min(pts,d=>d.cx), x1=d3.max(pts,d=>d.cx);
+    let y0=d3.min(pts,d=>d.cy), y1=d3.max(pts,d=>d.cy);
+    // minimum span so a 1-season player still gets a real zoom-in
+    if(x1-x0<1.2){ const m=(x0+x1)/2; x0=m-.6; x1=m+.6; }
+    if(y1-y0<1.2){ const m=(y0+y1)/2; y0=m-.6; y1=m+.6; }
+    const padX=Math.max((x1-x0)*.22,.35), padY=Math.max((y1-y0)*.22,.35);
+    x0-=padX; x1+=padX; y0-=padY; y1+=padY;
+    const plotW=Math.max(W-M.l-M.r-20,1), plotH=Math.max(H-M.t-M.b-20,1);
+    const dataAspect=(x1-x0)/(y1-y0), plotAspect=plotW/plotH;
+    if(dataAspect>plotAspect){
+      const mid=(y0+y1)/2, half=(x1-x0)/plotAspect/2; y0=mid-half; y1=mid+half;
+    } else {
+      const mid=(x0+x1)/2, half=(y1-y0)*plotAspect/2; x0=mid-half; x1=mid+half;
+    }
+    return [[x0,x1],[y0,y1]];
+  }
+  function transformForDomain(xd,yd){
+    const X0=xBase(xd[0]), X1=xBase(xd[1]);
+    const Y0=yBase(yd[0]), Y1=yBase(yd[1]);
+    const px0=M.l+10, px1=W-M.r-10, py0=H-M.b-10, py1=M.t+10;
+    const kx=(px1-px0)/Math.max(Math.abs(X1-X0),1e-6);
+    const ky=(py1-py0)/Math.max(Math.abs(Y1-Y0),1e-6);
+    // always zoom in at least a bit when focusing a trajectory
+    const k=Math.max(1.6, Math.min(ZMAX, Math.min(kx,ky)));
+    const midX=(X0+X1)/2, midY=(Y0+Y1)/2;
+    const cx=(px0+px1)/2, cy=(py0+py1)/2;
+    return d3.zoomIdentity.translate(cx,cy).scale(k).translate(-midX,-midY);
+  }
+  function goToTransform(t, animate){
+    svg.interrupt();
+    const sel=animate? svg.transition().duration(560).ease(d3.easeCubicOut) : svg;
+    sel.call(zoomer.transform, t);
   }
   function draw(){
     const yr=SEASONS[seasonIdx];
     document.getElementById('sc-year').textContent=yr;
     const data=ROWS.filter(d=>d.yr===yr).sort((a,b)=>a.im-b.im);
-    const sel=svg.selectAll('.dot').data(data,d=>d.pid);
+    const sel=plot.selectAll('.dot').data(data,d=>d.pid);
     sel.join(
       en=>en.append('circle').attr('class',d=>`dot ar${d.ar}`).attr('r',d=>r(d.im))
-        .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy))
-        .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML(d);tip.style.opacity=1;moveTip(ev);})
-        .on('mousemove',moveTip).on('mouseout',hideTip)
-        .on('click',(ev,d)=>trace(d.pid)),
+        .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)),
       up=>up.attr('class',d=>`dot ar${d.ar}`).attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)).attr('r',d=>r(d.im)),
       ex=>ex.remove()
     );
+    plot.selectAll('.dot')
+      .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML(d);tip.style.opacity=1;moveTip(ev);})
+      .on('mousemove',moveTip).on('mouseout',hideTip)
+      .on('click',(ev,d)=>{
+        ev.preventDefault(); ev.stopPropagation();
+        if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        trace(d.pid);
+      });
     applyDim();
+    cacheDots();
   }
   function applyDim(){
-    svg.selectAll('.dot').classed('dim',d=> (iso!=null && d.ar!==iso));
+    plot.selectAll('.dot')
+      .classed('dim',d=>{
+        if(traced) return d.pid!==traced;
+        if(iso!=null) return d.ar!==iso;
+        return false;
+      })
+      .classed('hot',d=> !!traced && d.pid===traced);
   }
   function trace(pid){
-    traced=pid; drawTrace();
+    if(!PLAYERS[pid]) return;
+    traced=pid;
+    applyDim();
+    drawTrace(); // path visible immediately, then camera eases in
+    const [xd,yd]=fitDomain();
+    goToTransform(transformForDomain(xd,yd), true);
   }
   function drawTrace(){
-    svg.selectAll('.trace').remove();
-    if(!traced){ svg.selectAll('.dot').classed('hot',false); return; }
+    plot.selectAll('.trace').remove();
+    if(!traced) return;
     const p=PLAYERS[traced]; const pts=p.s.slice().sort((a,b)=>a.yr-b.yr);
-    const g=svg.append('g').attr('class','trace');
+    const g=plot.append('g').attr('class','trace');
     const line=d3.line().x(d=>x(d.cx)).y(d=>y(d.cy)).curve(d3.curveCatmullRom.alpha(.6));
     g.append('path').attr('class','traj-line halo').attr('d',line(pts));
-    g.append('path').attr('class','traj-line').attr('d',line(pts));
+    const pathNode=g.append('path').attr('class','traj-line').attr('d',line(pts)).node();
+    const nodes=pts.map(d=>({x:x(d.cx),y:y(d.cy)}));
+    // sample the *curved* path densely so labels don't sit on the stroke
+    const pathPts=[];
+    if(pathNode && pathNode.getTotalLength){
+      const len=pathNode.getTotalLength();
+      const steps=Math.max(24, Math.ceil(len/4));
+      for(let i=0;i<=steps;i++){
+        const pt=pathNode.getPointAtLength(len*i/steps);
+        pathPts.push({x:pt.x,y:pt.y});
+      }
+    }
+    nodes.forEach(n=>pathPts.push(n));
     g.selectAll('circle').data(pts).join('circle').attr('class',d=>`traj-node node-ar${d.ar}`)
-      .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)).attr('r',4.5)
+      .attr('cx',d=>x(d.cx)).attr('cy',d=>y(d.cy)).attr('r',5.2)
       .on('mouseover',(ev,d)=>{tip.innerHTML=playerTipHTML({...d,name:p.n,pid:traced});tip.style.opacity=1;moveTip(ev);})
       .on('mousemove',moveTip).on('mouseout',hideTip);
-    g.append('text').attr('class','traj-lab').attr('x',x(pts[0].cx)).attr('y',y(pts[0].cy)-9)
-      .attr('text-anchor','middle').text(p.n+" '"+String(pts[0].yr).slice(2));
-    g.append('text').attr('class','traj-lab').attr('x',x(pts[pts.length-1].cx)).attr('y',y(pts[pts.length-1].cy)-9)
-      .attr('text-anchor','middle').text("'"+String(pts[pts.length-1].yr).slice(2));
+    const charW=5.7;
+    const labelSpecs=[{text:p.n+" '"+String(pts[0].yr).slice(2), ax:nodes[0].x, ay:nodes[0].y}];
+    if(pts.length>1) labelSpecs.push({text:"'"+String(pts[pts.length-1].yr).slice(2), ax:nodes[nodes.length-1].x, ay:nodes[nodes.length-1].y});
+    // prefer positions away from the local path direction
+    const offsets=[];
+    for(let r=14;r<=44;r+=6){
+      for(let a=0;a<360;a+=30){
+        const rad=a*Math.PI/180;
+        offsets.push([Math.cos(rad)*r, Math.sin(rad)*r]);
+      }
+    }
+    const placed=[];
+    function clearance(box){
+      let min=Infinity;
+      for(let i=0;i<pathPts.length;i++){
+        const q=pathPts[i];
+        // distance from point to axis-aligned box (0 if inside)
+        const cx=Math.max(box.x0, Math.min(q.x, box.x1));
+        const cy=Math.max(box.y0, Math.min(q.y, box.y1));
+        const d=Math.hypot(q.x-cx, q.y-cy);
+        if(d<min) min=d;
+        if(min===0) return 0;
+      }
+      return min;
+    }
+    labelSpecs.forEach(lab=>{
+      const w=Math.max(26, lab.text.length*charW), h=13;
+      let best=null, bestScore=-1;
+      for(const [dx,dy] of offsets){
+        const lx=lab.ax+dx, ly=lab.ay+dy;
+        const box={x0:lx-w/2,x1:lx+w/2,y0:ly-h+2,y1:ly+4};
+        const hitLab=placed.some(p=>!(box.x1<p.x0-6 || box.x0>p.x1+6 || box.y1<p.y0-3 || box.y0>p.y1+3));
+        if(hitLab) continue;
+        const dist=clearance(box);
+        if(dist<8) continue; // too close to / through the trajectory
+        // prefer near the anchor, but require path clearance
+        const score=dist*3 - Math.hypot(dx,dy)*0.15;
+        if(score>bestScore){ bestScore=score; best={...box,lx,ly,text:lab.text,ax:lab.ax,ay:lab.ay,w}; }
+      }
+      if(!best){
+        // last resort: push straight away from path tangent at anchor
+        const lx=lab.ax, ly=lab.ay-36;
+        best={x0:lx-w/2,x1:lx+w/2,y0:ly-h+2,y1:ly+4,lx,ly,text:lab.text,ax:lab.ax,ay:lab.ay,w};
+      }
+      placed.push(best);
+    });
+    placed.forEach((lab,i)=>{
+      const end=i===0?'start':'end';
+      const dx=lab.lx-lab.ax, dy=lab.ly-lab.ay;
+      const leadAdj=lab.ly<lab.ay?3:-4;
+      const meta={end,dx,dy,leadAdj};
+      if(Math.hypot(dx,dy)>12){
+        g.append('line').attr('class','traj-lead').datum(meta)
+          .attr('x1',lab.ax).attr('y1',lab.ay)
+          .attr('x2',lab.lx).attr('y2',lab.ly+leadAdj);
+      }
+      g.append('text').attr('class','traj-lab').datum(meta)
+        .attr('x',lab.lx).attr('y',lab.ly).attr('text-anchor','middle')
+        .text(lab.text);
+    });
   }
   function legend(){
     const box=d3.select('#sc-legend'); box.selectAll('*').remove();
@@ -632,16 +880,50 @@ const Scatter=(function(){
       b.html(`<span class="legsw sw${a.id}"></span>${a.name}`);
     });
   }
+  function setZoomExtent(){
+    if(!zoomer) return;
+    zoomer.extent([[0,0],[W,H]]).translateExtent([[-W,-H],[2*W,2*H]]);
+  }
   function init(){
-    size(); frame(); legend(); draw();
+    size();
+    zoomer=d3.zoom().scaleExtent([ZMIN,ZMAX])
+      .extent([[0,0],[W,H]])
+      .translateExtent([[-W,-H],[2*W,2*H]])
+      .clickDistance(5)
+      .filter(ev=>{
+        // Trackpad pinch → wheel with ctrlKey; two-finger scroll → plain wheel (ignore).
+        // Real touch pinch uses touch events and still passes through below.
+        if(ev.type==='wheel') return !!ev.ctrlKey;
+        const t=ev.target;
+        if(t && t.classList && (t.classList.contains('dot') || t.classList.contains('traj-node') || t.classList.contains('traj-lab'))) return false;
+        return !ev.button;
+      })
+      .on('start', onZoomStart)
+      .on('zoom', onZoom)
+      .on('end', onZoomEnd);
+    svg.call(zoomer).call(zoomer.transform, d3.zoomIdentity);
+    legend(); draw();
+    d3.select('#sc-zin').on('click',()=>svg.transition().duration(220).call(zoomer.scaleBy,1.35));
+    d3.select('#sc-zout').on('click',()=>svg.transition().duration(220).call(zoomer.scaleBy,1/1.35));
     d3.select('#sc-range').on('input',e=>{seasonIdx=+e.target.value;draw();drawTrace();});
     d3.select('#sc-prev').on('click',()=>{if(seasonIdx>0){seasonIdx--;d3.select('#sc-range').property('value',seasonIdx);draw();drawTrace();}});
     d3.select('#sc-next').on('click',()=>{if(seasonIdx<SEASONS.length-1){seasonIdx++;d3.select('#sc-range').property('value',seasonIdx);draw();drawTrace();}});
     d3.select('#sc-search').on('change',e=>{const id=lookupId(e.target.value); if(id)trace(id);});
-    d3.select('#sc-reset').on('click',()=>{traced=null;iso=null;document.getElementById('sc-search').value='';
-      d3.select('#sc-legend').selectAll('.legrow').classed('muted',false);drawTrace();applyDim();});
+    d3.select('#sc-reset').on('click',()=>{
+      traced=null; iso=null;
+      document.getElementById('sc-search').value='';
+      d3.select('#sc-legend').selectAll('.legrow').classed('muted',false);
+      applyDim();
+      drawTrace(); // clear trajectory immediately (before zoom anim settles)
+      goToTransform(d3.zoomIdentity, true);
+    });
   }
-  function resize(){ size(); frame(); draw(); drawTrace(); }
+  function resize(){
+    const t=d3.zoomTransform(svg.node());
+    size(); setZoomExtent(); frame();
+    svg.call(zoomer.transform, t);
+    draw(); drawTrace();
+  }
   return {init,resize};
 })();
 
@@ -867,26 +1149,61 @@ const Sankey=(function(){
 
 /* ================= ACT V — beeswarm ================= */
 const Swarm=(function(){
-  const svg=d3.select('#swarm'); let idx=SEASONS.length-1;
+  const svg=d3.select('#swarm'); let W,H,zoomer,zoomLayer,idx=SEASONS.length-1, focusPid=null;
+  const ZMIN=1, ZMAX=12;
+  function ensure(){
+    let defs=svg.select('defs');
+    if(defs.empty()) defs=svg.append('defs');
+    let clip=defs.select('#be-clip');
+    if(clip.empty()){ clip=defs.append('clipPath').attr('id','be-clip'); clip.append('rect'); }
+    clip.select('rect').attr('x',0).attr('y',0).attr('width',W).attr('height',H);
+    let clipped=svg.select('g.clipped');
+    if(clipped.empty()) clipped=svg.append('g').attr('class','clipped').attr('clip-path','url(#be-clip)');
+    zoomLayer=clipped.select('g.zoom-layer');
+    if(zoomLayer.empty()) zoomLayer=clipped.append('g').attr('class','zoom-layer');
+  }
+  function size(){
+    const n=svg.node(); [W,H]=svgBox(n,400);
+    svg.attr('viewBox',`0 0 ${W} ${H}`);
+    ensure();
+  }
+  function onZoom(ev){ zoomLayer.attr('transform', ev.transform); }
+  function zoomToPlayer(d){
+    focusPid=d.pid;
+    applyFocus();
+    const k=Math.min(ZMAX, 3.4);
+    const t=d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-d.x,-d.y);
+    svg.interrupt().transition().duration(520).ease(d3.easeCubicOut).call(zoomer.transform, t);
+  }
+  function resetZoom(animate){
+    focusPid=null; applyFocus();
+    const sel=animate? svg.interrupt().transition().duration(420).ease(d3.easeCubicOut) : svg;
+    sel.call(zoomer.transform, d3.zoomIdentity);
+  }
+  function applyFocus(){
+    zoomLayer.selectAll('.bee')
+      .classed('dim', d=> focusPid!=null && d.pid!==focusPid)
+      .classed('hot', d=> focusPid!=null && d.pid===focusPid);
+  }
   function draw(){
     const yr=SEASONS[idx]; document.getElementById('be-year').textContent=yr;
-    svg.selectAll('*').remove();
-    const n=svg.node(),[W,H]=svgBox(n,400); svg.attr('viewBox',`0 0 ${W} ${H}`);
+    size();
+    const tKeep=d3.zoomTransform(svg.node());
+    zoomLayer.selectAll('*').remove();
     const M={l:16,r:16,t:20,b:40};
     const rows=ROWS.filter(r=>r.yr===yr && r.st.ftm!=null).map(r=>({...r,v:r.st.ftm}));
     const maxV=d3.max(ROWS,r=>r.st.ftm||0);
     const x=d3.scaleLinear().domain([0,maxV]).range([M.l+8,W-M.r-8]);
     const cy=(H-M.b+M.t)/2;
     const mean=d3.mean(rows,d=>d.v);
-    // axis
-    svg.append('line').attr('class','axis-line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',H-M.b).attr('y2',H-M.b);
-    const ticks=x.ticks(6);
-    ticks.forEach(t=>{ svg.append('line').attr('class','grid-line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',M.t).attr('y2',H-M.b);
-      svg.append('text').attr('class','axtxt').attr('x',x(t)).attr('y',H-M.b+15).attr('text-anchor','middle').text(t); });
-    svg.append('text').attr('class','axcap').attr('x',W-M.r).attr('y',H-M.b+32).attr('text-anchor','end').text('Free throws made / game →');
-    // mean line
-    svg.append('line').attr('class','bee-mean').attr('x1',x(mean)).attr('x2',x(mean)).attr('y1',M.t).attr('y2',H-M.b);
-    svg.append('text').attr('class','axtxt').attr('x',x(mean)).attr('y',M.t-4).attr('text-anchor','middle').attr('fill','var(--ink-2)').text(`avg ${mean.toFixed(1)}`);
+    zoomLayer.append('line').attr('class','axis-line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',H-M.b).attr('y2',H-M.b);
+    x.ticks(6).forEach(t=>{
+      zoomLayer.append('line').attr('class','grid-line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',M.t).attr('y2',H-M.b);
+      zoomLayer.append('text').attr('class','axtxt').attr('x',x(t)).attr('y',H-M.b+15).attr('text-anchor','middle').text(t);
+    });
+    zoomLayer.append('text').attr('class','axcap').attr('x',W-M.r).attr('y',H-M.b+32).attr('text-anchor','end').text('Free throws made / game →');
+    zoomLayer.append('line').attr('class','bee-mean').attr('x1',x(mean)).attr('x2',x(mean)).attr('y1',M.t).attr('y2',H-M.b);
+    zoomLayer.append('text').attr('class','axtxt').attr('x',x(mean)).attr('y',M.t-4).attr('text-anchor','middle').attr('fill','var(--ink-2)').text(`avg ${mean.toFixed(1)}`);
     const r=rows.length>360?2.6:3.1;
     rows.forEach(d=>{d.x=x(d.v);d.y=cy;});
     const sim=d3.forceSimulation(rows)
@@ -896,7 +1213,7 @@ const Swarm=(function(){
       .stop();
     for(let i=0;i<160;i++) sim.tick();
     rows.forEach(d=>{ d.y=Math.max(M.t+r,Math.min(H-M.b-r,d.y)); });
-    svg.append('g').selectAll('circle').data(rows).join('circle')
+    zoomLayer.append('g').selectAll('circle').data(rows).join('circle')
       .attr('class',d=>`bee ar${d.ar}`).attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',r)
       .on('mouseover',(ev,d)=>{tip.innerHTML=
         `<div class="t-name">${d.name}</div><div class="t-meta">${d.yr} · ${d.tm} · ${d.po}</div>`+
@@ -905,22 +1222,92 @@ const Swarm=(function(){
         `<div class="t-row"><span class="l">Attempts</span><span class="v">${d.st.fta}/g</span></div>`+
         `<div class="t-row"><span class="l">FT%</span><span class="v">${d.st.ftp==null?'—':d.st.ftp}</span></div>`;
         tip.style.opacity=1;moveTip(ev);})
-      .on('mousemove',moveTip).on('mouseout',hideTip);
-    // label top 3
-    rows.slice().sort((a,b)=>b.v-a.v).slice(0,3).forEach(d=>{
-      svg.append('text').attr('class','bee-lab').attr('x',d.x).attr('y',d.y-6).attr('text-anchor','middle')
-        .text(d.name.split(' ').slice(-1)[0]);
+      .on('mousemove',moveTip).on('mouseout',hideTip)
+      .on('click',(ev,d)=>{
+        ev.preventDefault(); ev.stopPropagation();
+        if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        zoomToPlayer(d);
+      });
+    // top scorers — place labels with collision avoidance (alternate above/below, then stack)
+    const top=rows.slice().sort((a,b)=>b.v-a.v).slice(0,3);
+    const charW=5.7;
+    const candidates=top.map(d=>{
+      const text=d.name.split(' ').slice(-1)[0];
+      return {d, text, w:Math.max(28, text.length*charW), x:d.x};
+    }).sort((a,b)=>a.x-b.x);
+    const offsets=[-13,20,-26,33,-39,46];
+    const placed=[];
+    candidates.forEach(lab=>{
+      let chosen=null;
+      for(let i=0;i<offsets.length;i++){
+        const y=lab.d.y+offsets[i];
+        const hit=placed.some(p=>{
+          const px0=p.x-p.w/2, px1=p.x+p.w/2;
+          const x0=lab.x-lab.w/2, x1=lab.x+lab.w/2;
+          return !(x1<px0-6 || x0>px1+6) && Math.abs(y-p.y)<13;
+        });
+        if(!hit){ chosen={...lab,y,dy:offsets[i]}; break; }
+      }
+      if(!chosen){
+        const dy=offsets[placed.length%offsets.length]-placed.length*3;
+        chosen={...lab,y:lab.d.y+dy,dy};
+      }
+      let tries=0;
+      while(tries<8 && placed.some(p=>{
+        const px0=p.x-p.w/2, px1=p.x+p.w/2;
+        const x0=chosen.x-chosen.w/2, x1=chosen.x+chosen.w/2;
+        return !(x1<px0-4 || x0>px1+4) && Math.abs(chosen.y-p.y)<13;
+      })){
+        chosen.x+=(chosen.x>=lab.d.x?1:-1)*12;
+        tries++;
+      }
+      placed.push(chosen);
     });
+    placed.forEach(lab=>{
+      if(Math.abs(lab.dy)>10 || Math.abs(lab.x-lab.d.x)>6){
+        zoomLayer.append('line').attr('class','bee-lead')
+          .attr('x1',lab.d.x).attr('y1',lab.d.y)
+          .attr('x2',lab.x).attr('y2',lab.y+(lab.dy<0?2:-4));
+      }
+      zoomLayer.append('text').attr('class','bee-lab')
+        .attr('x',lab.x).attr('y',lab.y).attr('text-anchor','middle')
+        .text(lab.text);
+    });
+    zoomLayer.attr('transform', tKeep);
+    applyFocus();
   }
   function legend(){ const box=d3.select('#be-legend'); box.selectAll('*').remove();
     ARCH.forEach(a=> box.append('span').attr('class','legrow').style('cursor','default')
       .html(`<span class="legsw sw${a.id}"></span>${a.name}`)); }
-  function init(){ legend(); draw();
-    d3.select('#be-range').on('input',e=>{idx=+e.target.value;draw();});
-    d3.select('#be-prev').on('click',()=>{if(idx>0){idx--;d3.select('#be-range').property('value',idx);draw();}});
-    d3.select('#be-next').on('click',()=>{if(idx<SEASONS.length-1){idx++;d3.select('#be-range').property('value',idx);draw();}});
+  function init(){
+    size();
+    zoomer=d3.zoom().scaleExtent([ZMIN,ZMAX])
+      .extent([[0,0],[W,H]])
+      .translateExtent([[-W,-H],[2*W,2*H]])
+      .clickDistance(5)
+      .filter(ev=>{
+        if(ev.type==='wheel') return !!ev.ctrlKey;
+        const t=ev.target;
+        if(t && t.classList && (t.classList.contains('bee') || t.classList.contains('bee-lab'))) return false;
+        return !ev.button;
+      })
+      .on('zoom', onZoom);
+    svg.call(zoomer).call(zoomer.transform, d3.zoomIdentity);
+    legend(); draw();
+    d3.select('#be-zin').on('click',()=>svg.transition().duration(220).call(zoomer.scaleBy,1.35));
+    d3.select('#be-zout').on('click',()=>svg.transition().duration(220).call(zoomer.scaleBy,1/1.35));
+    d3.select('#be-zreset').on('click',()=>resetZoom(true));
+    d3.select('#be-range').on('input',e=>{idx=+e.target.value; focusPid=null; draw();});
+    d3.select('#be-prev').on('click',()=>{if(idx>0){idx--;d3.select('#be-range').property('value',idx);focusPid=null;draw();}});
+    d3.select('#be-next').on('click',()=>{if(idx<SEASONS.length-1){idx++;d3.select('#be-range').property('value',idx);focusPid=null;draw();}});
   }
-  function resize(){ draw(); }
+  function resize(){
+    const t=d3.zoomTransform(svg.node());
+    size();
+    if(zoomer) zoomer.extent([[0,0],[W,H]]).translateExtent([[-W,-H],[2*W,2*H]]);
+    draw();
+    svg.call(zoomer.transform, t);
+  }
   return {init,resize};
 })();
 
