@@ -3,9 +3,9 @@
 A single-page data **story** (not a dashboard) about how the three-point line
 reorganized the NBA across thirteen seasons. It weaves five coordinated views
 of the same 4,324 player-seasons into one narrative with a thesis: *the three
-dissolved the boundaries between player types — versatility won.*
+dissolved the boundaries between player types, versatility won.*
 
-Built for CSE 478 — Amrit Sahai, Aryan Desai, Payton Leather. 
+Built for CSE 478 by Amrit Sahai, Aryan Desai, Payton Leather. 
 
 ## The five views
 
