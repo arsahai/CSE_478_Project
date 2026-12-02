@@ -43,7 +43,7 @@ Plus the data pipeline (not needed to view the page):
 - `narrative_stats.py` — prints the headline figures quoted in the story.
 
 > **Opening it:** the page **must be served** (it fetches `data.json`), so use
-> VS Code **Live Server**, `python -m http.server`, or any static host. Opening
+>`python -m http.server`. Opening
 > `index.html` directly from the file system (file://) will show an error
 > banner, because browsers block `fetch` from `file://`. No internet needed —
 > only the web fonts come from a CDN and fall back to system fonts without it.
